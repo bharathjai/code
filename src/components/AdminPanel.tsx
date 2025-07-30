@@ -5,8 +5,20 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Label } from './ui/label';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
-import { PlayCircle, Settings } from 'lucide-react';
+import { PlayCircle, Settings, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+
 
 interface AdminPanelProps {
     onContestStart: () => void;
@@ -28,6 +40,18 @@ export default function AdminPanel({ onContestStart }: AdminPanelProps) {
             description: `The contest will run for ${duration} hour(s).`,
             className: "bg-green-500 text-white",
         })
+    };
+
+    const handleClearData = () => {
+        sessionStorage.removeItem("borderland-leaderboard");
+        sessionStorage.removeItem("borderland-solved");
+        sessionStorage.removeItem("borderland-focus-chances");
+        // We need to reload to make sure all components reflect the cleared state
+        window.location.reload();
+        toast({
+            title: "Data Cleared",
+            description: "All participant data has been reset.",
+        });
     };
 
     return (
@@ -52,10 +76,33 @@ export default function AdminPanel({ onContestStart }: AdminPanelProps) {
                     />
                 </div>
             </CardContent>
-            <CardFooter>
-                <Button onClick={handleStartContest} className="w-full">
+            <CardFooter className="flex-col sm:flex-row gap-2">
+                <Button onClick={handleStartContest} className="w-full sm:w-auto flex-grow">
                     <PlayCircle className="mr-2" /> Start Contest
                 </Button>
+                 <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="destructive" className="w-full sm:w-auto">
+                            <Trash2 className="mr-2" /> Clear All Data
+                        </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete all
+                            participant data, including leaderboard scores, solved problems,
+                            and attempts.
+                        </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleClearData}>
+                            Yes, clear data
+                        </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
             </CardFooter>
         </Card>
     );
