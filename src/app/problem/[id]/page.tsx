@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
-import { problems, useFocusModeChance } from "@/lib/mock-data";
+import { problems, useFocusModeChance, getRemainingChances } from "@/lib/mock-data";
 
 import Header from "@/components/Header";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,6 +15,10 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import FocusModeExitDialog from "./FocusModeExitDialog";
+import { Button } from "@/components/ui/button";
+import { PlayCircle } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
 
 export default function ProblemPage() {
   const { user, isLoading } = useUser();
@@ -22,6 +26,7 @@ export default function ProblemPage() {
   const router = useRouter();
   const focusModeActive = useRef(false);
   const [isExitDialogOpen, setIsExitDialogOpen] = useState(false);
+  const [sessionStarted, setSessionStarted] = useState(false);
 
   const problem = problems.find((p) => p.id === params.id);
 
@@ -31,19 +36,32 @@ export default function ProblemPage() {
       focusModeActive.current = true;
     } catch (err) {
       console.error("Error attempting to enable full-screen mode:", err);
+      // This is a fallback, but the button should prevent this.
       alert("Could not enter focus mode. Please enable fullscreen permissions.");
       router.push("/dashboard");
     }
   };
 
+  const handleStartSession = () => {
+    if (user?.teamName) {
+        useFocusModeChance(user.teamName);
+    }
+    setSessionStarted(true);
+    enterFullScreen();
+  }
+
   const handleConfirmExit = () => {
     setIsExitDialogOpen(false);
     focusModeActive.current = false; // Prevent re-triggering
+    if (document.fullscreenElement) {
+        document.exitFullscreen();
+    }
     router.push("/dashboard?terminated=true");
   };
 
   const handleCancelExit = () => {
     setIsExitDialogOpen(false);
+    // Re-enter fullscreen if they cancelled the dialog
     enterFullScreen();
   };
 
@@ -54,14 +72,7 @@ export default function ProblemPage() {
   }, [user, isLoading, router]);
 
   useEffect(() => {
-    if (!user || !problem) return;
-
-    const initialEnterFullScreen = async () => {
-        if (user.teamName) {
-            useFocusModeChance(user.teamName);
-        }
-        await enterFullScreen();
-    }
+    if (!sessionStarted) return;
 
     const handleFullscreenChange = () => {
       // document.fullscreenElement will be null if we exited fullscreen
@@ -69,8 +80,7 @@ export default function ProblemPage() {
         setIsExitDialogOpen(true);
       }
     };
-
-    initialEnterFullScreen();
+    
     document.addEventListener("fullscreenchange", handleFullscreenChange);
 
     return () => {
@@ -80,7 +90,8 @@ export default function ProblemPage() {
         document.exitFullscreen();
       }
     };
-  }, [user, problem, router]);
+  }, [sessionStarted]);
+
 
   if (!problem) {
     notFound();
@@ -96,6 +107,34 @@ export default function ProblemPage() {
         </div>
       </div>
     );
+  }
+
+  if (!sessionStarted) {
+    return (
+        <div className="h-screen flex flex-col">
+            <Header />
+            <main className="flex-grow flex items-center justify-center p-4">
+                <Card className="max-w-xl text-center shadow-lg">
+                    <CardHeader>
+                        <CardTitle className="font-headline text-3xl">{problem.title}</CardTitle>
+                        <CardDescription>You are about to enter Focus Mode.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground mb-6">
+                            Once you start, you must remain in full-screen. Exiting will void your attempt. This will use one of your team's remaining attempts.
+                        </p>
+                        <Button size="lg" onClick={handleStartSession}>
+                            <PlayCircle className="mr-2 h-5 w-5" />
+                            Start Challenge
+                        </Button>
+                         <p className="text-sm text-muted-foreground mt-4">
+                            You have {getRemainingChances(user.teamName)} attempts remaining.
+                        </p>
+                    </CardContent>
+                </Card>
+            </main>
+        </div>
+    )
   }
 
   return (
