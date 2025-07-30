@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -106,7 +107,7 @@ export default function DashboardPage() {
             const isDisabled = isSolved || noChancesLeft || !contestStarted;
 
             return (
-                <Card key={problem.id} className={cn("flex flex-col", (isDisabled && contestStarted) && "filter blur-sm pointer-events-none")}>
+                <Card key={problem.id} className={cn("flex flex-col", isSolved && "filter blur-sm pointer-events-none")}>
                 <CardHeader>
                     <CardTitle className="font-headline">{problem.title}</CardTitle>
                     <CardDescription className="line-clamp-2">{problem.statement}</CardDescription>
