@@ -1,7 +1,28 @@
-export const problems = [
+export type Problem = {
+    id: string;
+    title: string;
+    difficulty: 'Easy' | 'Medium' | 'Hard';
+    statement: string;
+    inputFormat: string;
+    outputFormat: string;
+    sampleCases: {
+        input: string;
+        output: string;
+        explanation?: string;
+    }[];
+    hiddenTestCases: {
+        input: string;
+        expectedOutput: string;
+    }[];
+    points: number;
+}
+
+
+export const problems: Problem[] = [
   {
     id: '1',
     title: 'Two Sum',
+    difficulty: 'Easy',
     statement:
       'Given an array of integers `nums` and an integer `target`, return indices of the two numbers such that they add up to `target`.\\n\\nYou may assume that each input would have exactly one solution, and you may not use the same element twice.\\n\\nYou can return the answer in any order.',
     inputFormat: 'An array of integers `nums` and an integer `target`.',
@@ -28,6 +49,7 @@ export const problems = [
   {
     id: '2',
     title: 'Palindrome Number',
+    difficulty: 'Easy',
     statement:
       'Given an integer `x`, return `true` if `x` is a palindrome, and `false` otherwise.',
     inputFormat: 'An integer `x`.',

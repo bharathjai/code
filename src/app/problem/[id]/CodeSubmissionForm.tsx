@@ -24,13 +24,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { handleCodeSubmission } from "./actions";
 import type { GradeCodeSubmissionOutput } from "@/ai/flows/grade-code-submission";
-import { Loader2, Send, ServerCrash, CheckCircle2 } from "lucide-react";
+import { Loader2, Send, ServerCrash, CheckCircle2, FlaskConical, FileCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@/context/UserContext";
-import { problems, updateLeaderboard, markProblemAsSolved } from "@/lib/mock-data";
+import { problems, updateLeaderboard, markProblemAsSolved, Problem } from "@/lib/mock-data";
 
 const submissionSchema = z.object({
   language: z.enum(["python", "cpp", "java"]),
@@ -41,7 +41,7 @@ const submissionSchema = z.object({
 
 type SubmissionResult = GradeCodeSubmissionOutput & { error?: string };
 
-export default function CodeSubmissionForm({ problemId }: { problemId: string }) {
+export default function CodeSubmissionForm({ problem }: { problem: Problem }) {
   const { user } = useUser();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<SubmissionResult | null>(null);
@@ -69,11 +69,11 @@ export default function CodeSubmissionForm({ problemId }: { problemId: string })
     setIsSubmitting(true);
     setResult(null);
     try {
-      const submissionResult = await handleCodeSubmission({ ...values, problemId, teamName: user.teamName });
+      const submissionResult = await handleCodeSubmission({ ...values, problemId: problem.id, teamName: user.teamName });
       
+      setResult(submissionResult);
 
       if (submissionResult.score === 100) {
-        const problem = problems.find(p => p.id === problemId);
         if (problem?.points) {
             updateLeaderboard(user.teamName, problem.points);
             markProblemAsSolved(user.teamName, problem.id);
@@ -83,9 +83,7 @@ export default function CodeSubmissionForm({ problemId }: { problemId: string })
             description: "You've successfully completed the problem.",
             className: "bg-green-500 text-white",
         });
-        router.push("/dashboard");
-      } else {
-        setResult(submissionResult);
+        setTimeout(() => router.push("/dashboard"), 1500);
       }
 
     } catch (error) {
@@ -102,92 +100,124 @@ export default function CodeSubmissionForm({ problemId }: { problemId: string })
   }
 
   const getResultCard = () => {
-    if (!result) return null;
+    if (!result) return <p className="text-sm text-muted-foreground p-4">Submit your code to see the result.</p>;
 
     const isError = !!result.error;
     const isSuccess = result.score === 100;
 
+    let Icon = ServerCrash;
+    let title = "Test Result";
+    let colorClass = 'text-yellow-500';
+
+    if (isError) {
+        Icon = ServerCrash;
+        title = "Submission Error";
+        colorClass = "text-destructive";
+    } else if (isSuccess) {
+        Icon = CheckCircle2;
+        title = "Accepted";
+        colorClass = "text-green-500";
+    }
+
     return (
-        <Card className={`mt-6 ${isError ? 'border-destructive' : isSuccess ? 'border-green-500' : 'border-yellow-500'}`}>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    {isError ? <ServerCrash className="h-6 w-6 text-destructive" /> : isSuccess ? <CheckCircle2 className="h-6 w-6 text-green-500"/> : <ServerCrash className="h-6 w-6 text-yellow-500" />}
-                    <span>{isError ? "Submission Error" : `Score: ${result.score}/100`}</span>
-                </CardTitle>
-            </CardHeader>
-            <CardContent>
+        <div className={`p-4 ${isError ? 'border-destructive' : isSuccess ? 'border-green-500' : 'border-yellow-500'}`}>
+            <div className={`flex items-center gap-2 mb-4 font-semibold ${colorClass}`}>
+                <Icon className="h-5 w-5" />
+                <span>{title}</span>
+                {!isError && <span className="font-mono text-sm">({result.score}/100)</span>}
+            </div>
+            <div className="bg-muted p-4 rounded-md">
                 <p className="text-sm text-muted-foreground whitespace-pre-wrap font-mono">{result.feedback}</p>
-            </CardContent>
-        </Card>
+            </div>
+        </div>
     );
   };
 
   return (
-    <>
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-headline">Submit Your Code</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <FormField
-                control={form.control}
-                name="language"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Language</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a language" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="python">Python</SelectItem>
-                        <SelectItem value="cpp">C++</SelectItem>
-                        <SelectItem value="java">Java</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="code"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Code Editor</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Write your code here..."
-                        className="font-code min-h-[300px] lg:min-h-[400px]"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Grading...
-                  </>
-                ) : (
-                  <>
-                    <Send className="mr-2 h-4 w-4" />
-                    Submit & Grade
-                  </>
-                )}
-              </Button>
-            </form>
-          </Form>
-        </CardContent>
-      </Card>
-      {getResultCard()}
-    </>
+    <div className="flex flex-col h-full bg-card">
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-grow">
+            <div className="p-2 border-b">
+                 <FormField
+                    control={form.control}
+                    name="language"
+                    render={({ field }) => (
+                    <FormItem className="w-fit">
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                            <SelectTrigger className="w-[120px] h-8">
+                                <SelectValue placeholder="Select a language" />
+                            </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            <SelectItem value="python">Python</SelectItem>
+                            <SelectItem value="cpp">C++</SelectItem>
+                            <SelectItem value="java">Java</SelectItem>
+                        </SelectContent>
+                        </Select>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+            </div>
+
+            <div className="flex-grow">
+                 <FormField
+                    control={form.control}
+                    name="code"
+                    render={({ field }) => (
+                    <FormItem className="h-full">
+                        <FormControl className="h-full">
+                        <Textarea
+                            placeholder="Write your code here..."
+                            className="font-code h-full w-full resize-none border-0 rounded-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                            {...field}
+                        />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+            </div>
+          
+            <div className="border-t p-2 flex justify-end items-center gap-4">
+                 <Button type="submit" className="h-9" disabled={isSubmitting}>
+                    {isSubmitting ? (
+                    <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Submitting...
+                    </>
+                    ) : (
+                    <>
+                        <Send className="mr-2 h-4 w-4" />
+                        Submit
+                    </>
+                    )}
+                </Button>
+            </div>
+        </form>
+       </Form>
+
+        <div className="border-t">
+             <Tabs defaultValue="test-result" className="w-full">
+                <TabsList className="px-2 bg-transparent border-b rounded-none justify-start w-full">
+                    <TabsTrigger value="test-result" className="gap-2 text-sm">
+                        <FileCheck className="h-4 w-4"/>
+                        Test Result
+                    </TabsTrigger>
+                </TabsList>
+                <TabsContent value="test-result" className="mt-0">
+                    {isSubmitting ? (
+                        <div className="flex items-center gap-2 p-4 text-muted-foreground">
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <span>Running test cases...</span>
+                        </div>
+                    ) : (
+                        getResultCard()
+                    )}
+                </TabsContent>
+            </Tabs>
+        </div>
+    </div>
   );
 }
