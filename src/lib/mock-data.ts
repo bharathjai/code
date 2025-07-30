@@ -1,0 +1,68 @@
+export const problems = [
+  {
+    id: '1',
+    title: 'Two Sum',
+    statement:
+      'Given an array of integers `nums` and an integer `target`, return indices of the two numbers such that they add up to `target`.\n\nYou may assume that each input would have exactly one solution, and you may not use the same element twice.\n\nYou can return the answer in any order.',
+    inputFormat: 'An array of integers `nums` and an integer `target`.',
+    outputFormat: 'An array of two integers representing the indices.',
+    sampleCases: [
+      {
+        input: 'nums = [2,7,11,15], target = 9',
+        output: '[0,1]',
+        explanation: 'Because nums[0] + nums[1] == 9, we return [0, 1].',
+      },
+      {
+        input: 'nums = [3,2,4], target = 6',
+        output: '[1,2]',
+        explanation: '',
+      },
+    ],
+    hiddenTestCases: [
+      { input: '[3, 3]\n6', expectedOutput: '[0, 1]' },
+      { input: '[-1, -2, -3, -4, -5]\n-8', expectedOutput: '[2, 4]' },
+      { input: '[0, 4, 3, 0]\n0', expectedOutput: '[0, 3]' },
+    ],
+  },
+  {
+    id: '2',
+    title: 'Palindrome Number',
+    statement:
+      'Given an integer `x`, return `true` if `x` is a palindrome, and `false` otherwise.',
+    inputFormat: 'An integer `x`.',
+    outputFormat: 'A boolean value.',
+    sampleCases: [
+      {
+        input: 'x = 121',
+        output: 'true',
+        explanation: '121 reads as 121 from left to right and from right to left.',
+      },
+      {
+        input: 'x = -121',
+        output: 'false',
+        explanation: 'From left to right, it reads -121. From right to left, it becomes 121-. Therefore it is not a palindrome.',
+      },
+      {
+        input: 'x = 10',
+        output: 'false',
+        explanation: 'Reads 01 from right to left. Therefore it is not a palindrome.',
+      },
+    ],
+    hiddenTestCases: [
+        { input: '12321', expectedOutput: 'true' },
+        { input: '12345', expectedOutput: 'false' },
+        { input: '0', expectedOutput: 'true' },
+    ]
+  },
+];
+
+export const leaderboard = [
+  { rank: 1, teamName: 'Code Wizards', score: 200 },
+  { rank: 2, teamName: 'Bug Slayers', score: 180 },
+  { rank: 3, teamName: 'Java Jesters', score: 150 },
+  { rank: 4, teamName: 'Python Pros', score: 120 },
+  { rank: 5, teamName: 'Algo-rhythms', score: 100 },
+  { rank: 6, teamName: 'The C-Sharps', score: 90 },
+  { rank: 7, teamName: 'Full Stack Attack', score: 85 },
+  { rank: 8, teamName: 'Binary Bandits', score: 70 },
+];
