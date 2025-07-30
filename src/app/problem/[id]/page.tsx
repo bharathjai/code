@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { notFound, useRouter } from "next/navigation";
+import { notFound, useRouter, useParams } from "next/navigation";
 import { useUser } from "@/context/UserContext";
 import { problems } from "@/lib/mock-data";
 
