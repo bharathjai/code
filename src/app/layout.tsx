@@ -22,10 +22,16 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&family=Source+Code+Pro:wght@400;500;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn('font-body antialiased min-h-screen bg-background')}>
-        <UserProvider>
-          {children}
-          <Toaster />
-        </UserProvider>
+        <div className="relative h-full w-full">
+            <div className="stars"></div>
+            <div className="stars-2"></div>
+            <div className="relative z-10">
+                <UserProvider>
+                    {children}
+                    <Toaster />
+                </UserProvider>
+            </div>
+        </div>
       </body>
     </html>
   );
