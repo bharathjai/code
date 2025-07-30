@@ -97,3 +97,34 @@ export function updateLeaderboard(teamName: string, points: number) {
 
     sessionStorage.setItem("borderland-leaderboard", JSON.stringify(leaderboard));
 }
+
+// Functions for tracking solved problems
+type SolvedProblems = {
+    [teamName: string]: string[];
+};
+
+function getSolvedProblemsTracker(): SolvedProblems {
+    if (typeof window === 'undefined') {
+        return {};
+    }
+    const stored = sessionStorage.getItem("borderland-solved");
+    return stored ? JSON.parse(stored) : {};
+}
+
+export function getSolvedProblems(teamName: string): string[] {
+    const tracker = getSolvedProblemsTracker();
+    return tracker[teamName] || [];
+}
+
+export function markProblemAsSolved(teamName: string, problemId: string) {
+    if (typeof window === 'undefined') return;
+
+    const tracker = getSolvedProblemsTracker();
+    if (!tracker[teamName]) {
+        tracker[teamName] = [];
+    }
+    if (!tracker[teamName].includes(problemId)) {
+        tracker[teamName].push(problemId);
+    }
+    sessionStorage.setItem("borderland-solved", JSON.stringify(tracker));
+}

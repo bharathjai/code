@@ -1,26 +1,34 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useUser } from "@/context/UserContext";
 import Header from "@/components/Header";
 import CountdownTimer from "@/components/CountdownTimer";
-import { problems } from "@/lib/mock-data";
+import { problems, getSolvedProblems } from "@/lib/mock-data";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 export default function DashboardPage() {
   const { user, isLoading } = useUser();
   const router = useRouter();
+  const [solvedProblems, setSolvedProblems] = useState<string[]>([]);
 
   useEffect(() => {
     if (!isLoading && !user) {
       router.push("/");
     }
   }, [user, isLoading, router]);
+  
+  useEffect(() => {
+    if (user) {
+      setSolvedProblems(getSolvedProblems(user.teamName));
+    }
+  }, [user]);
 
   if (isLoading || !user) {
     return (
@@ -52,22 +60,25 @@ export default function DashboardPage() {
 
         <h2 className="font-headline text-2xl font-bold mb-6">Problems</h2>
         <div className="grid gap-6 md:grid-cols-2">
-          {problems.map((problem) => (
-            <Card key={problem.id} className="flex flex-col">
-              <CardHeader>
-                <CardTitle className="font-headline">{problem.title}</CardTitle>
-                <CardDescription className="line-clamp-2">{problem.statement}</CardDescription>
-              </CardHeader>
-              <CardContent className="flex-grow"></CardContent>
-              <CardFooter>
-                <Button asChild className="w-full">
-                  <Link href={`/problem/${problem.id}`}>
-                    Start <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </CardFooter>
-            </Card>
-          ))}
+          {problems.map((problem) => {
+            const isSolved = solvedProblems.includes(problem.id);
+            return (
+                <Card key={problem.id} className={cn("flex flex-col", isSolved && "filter blur-sm pointer-events-none")}>
+                <CardHeader>
+                    <CardTitle className="font-headline">{problem.title}</CardTitle>
+                    <CardDescription className="line-clamp-2">{problem.statement}</CardDescription>
+                </CardHeader>
+                <CardContent className="flex-grow"></CardContent>
+                <CardFooter>
+                    <Button asChild className="w-full" disabled={isSolved}>
+                    <Link href={`/problem/${problem.id}`}>
+                        Start <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                    </Button>
+                </CardFooter>
+                </Card>
+            )
+        })}
         </div>
       </main>
     </div>

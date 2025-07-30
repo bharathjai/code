@@ -30,7 +30,7 @@ import type { GradeCodeSubmissionOutput } from "@/ai/flows/grade-code-submission
 import { Loader2, Send, ServerCrash, CheckCircle2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@/context/UserContext";
-import { problems, updateLeaderboard } from "@/lib/mock-data";
+import { problems, updateLeaderboard, markProblemAsSolved } from "@/lib/mock-data";
 
 const submissionSchema = z.object({
   language: z.enum(["python", "cpp", "java"]),
@@ -76,6 +76,7 @@ export default function CodeSubmissionForm({ problemId }: { problemId: string })
         const problem = problems.find(p => p.id === problemId);
         if (problem?.points) {
             updateLeaderboard(user.teamName, problem.points);
+            markProblemAsSolved(user.teamName, problem.id);
         }
         toast({
             title: "Success!",
