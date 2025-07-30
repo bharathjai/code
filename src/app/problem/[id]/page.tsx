@@ -11,9 +11,10 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import CodeSubmissionForm from "./CodeSubmissionForm";
 import { Terminal } from "lucide-react";
 
-export default function ProblemPage({ params }: { params: { id: string } }) {
+export default function ProblemPage() {
   const { user, isLoading } = useUser();
   const router = useRouter();
+  const params = useParams<{ id: string }>();
 
   const problem = problems.find((p) => p.id === params.id);
 
