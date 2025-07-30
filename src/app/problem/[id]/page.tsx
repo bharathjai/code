@@ -48,7 +48,7 @@ export default function ProblemPage() {
   }, []);
 
   const exitFullscreen = useCallback(() => {
-    if (document.exitFullscreen) {
+    if (document.fullscreenElement && document.exitFullscreen) {
         document.exitFullscreen().then(() => setIsFullscreen(false));
     }
   },[]);
@@ -101,9 +101,9 @@ export default function ProblemPage() {
     return (
         <div className="min-h-screen bg-background">
             <Skeleton className="h-14 w-full" />
-            <div className="container mx-auto p-4 grid md:grid-cols-5 gap-12 mt-8">
-                <Skeleton className="h-96 w-full md:col-span-2" />
-                <Skeleton className="h-96 w-full md:col-span-3" />
+            <div className="container mx-auto p-4 grid md:grid-cols-2 lg:grid-cols-5 gap-12 mt-8">
+                <Skeleton className="h-96 w-full md:col-span-1 lg:col-span-2" />
+                <Skeleton className="h-96 w-full md:col-span-1 lg:col-span-3" />
             </div>
         </div>
     );
@@ -122,9 +122,9 @@ export default function ProblemPage() {
         <h1 className="font-headline text-3xl font-bold mb-2">{problem.title}</h1>
         <p className="text-muted-foreground mb-8">Problem ID: {problem.id}</p>
 
-        <div className="grid md:grid-cols-5 md:gap-12">
+        <div className="grid md:grid-cols-2 lg:grid-cols-5 md:gap-12">
           {/* Left side: Problem Description */}
-          <div className="prose prose-invert max-w-none mb-8 md:mb-0 md:col-span-2">
+          <div className="prose prose-invert max-w-none mb-8 md:mb-0 md:col-span-1 lg:col-span-2">
             <Accordion type="multiple" defaultValue={['statement', 'samples']} className="w-full">
               <AccordionItem value="statement">
                 <AccordionTrigger className="font-headline text-lg">Problem Statement</AccordionTrigger>
@@ -160,7 +160,7 @@ export default function ProblemPage() {
           </div>
 
           {/* Right side: Code Editor */}
-          <div className="md:col-span-3">
+          <div className="md:col-span-1 lg:col-span-3">
             <CodeSubmissionForm problemId={problem.id} />
           </div>
         </div>
