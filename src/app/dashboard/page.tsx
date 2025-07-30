@@ -115,7 +115,8 @@ export default function DashboardPage() {
                 <CardFooter>
                     <Button asChild className="w-full" disabled={isDisabled}>
                     <Link href={`/problem/${problem.id}`}>
-                        Start <ArrowRight className="ml-2 h-4 w-4" />
+                        {isSolved ? 'Solved' : 'Start'}
+                        {!isSolved && <ArrowRight className="ml-2 h-4 w-4" />}
                     </Link>
                     </Button>
                 </CardFooter>

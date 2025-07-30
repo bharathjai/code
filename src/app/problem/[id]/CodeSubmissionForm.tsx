@@ -207,11 +207,9 @@ export default function CodeSubmissionForm({ problem }: { problem: Problem }) {
                 </TabsList>
                 <TabsContent value="test-result" className="mt-0">
                     {isSubmitting ? (
-                        <div className="p-4 space-y-3">
-                            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground animate-pulse">
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                                <span>Running Test Cases...</span>
-                            </div>
+                        <div className="p-4 flex items-center justify-center gap-2 text-sm text-muted-foreground animate-pulse">
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <span>Running Test Cases...</span>
                         </div>
                     ) : (
                         getResultCard()
