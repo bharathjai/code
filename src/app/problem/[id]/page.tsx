@@ -1,31 +1,97 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { notFound, useParams } from "next/navigation";
 import { useUser } from "@/context/UserContext";
 import { problems } from "@/lib/mock-data";
+import { useRouter } from "next/navigation";
 
 import Header from "@/components/Header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import CodeSubmissionForm from "./CodeSubmissionForm";
-import { Terminal } from "lucide-react";
+import { AlertTriangle, Timer } from "lucide-react";
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
 
 export default function ProblemPage() {
   const { user, isLoading } = useUser();
   const params = useParams<{ id: string }>();
+  const router = useRouter();
 
   const problem = problems.find((p) => p.id === params.id);
+  
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [time, setTime] = useState(0);
+  const [warnings, setWarnings] = useState(0);
+  const [isAlertDialogOpen, setIsAlertDialogOpen] = useState(false);
+  const MAX_WARNINGS = 5;
+
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const enterFullscreen = useCallback(() => {
+    const element = document.documentElement;
+    if (element.requestFullscreen) {
+      element.requestFullscreen().then(() => setIsFullscreen(true)).catch(err => {
+        console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+      });
+    }
+  }, []);
+
+  const exitFullscreen = useCallback(() => {
+    if (document.exitFullscreen) {
+        document.exitFullscreen().then(() => setIsFullscreen(false));
+    }
+  },[]);
+
 
   useEffect(() => {
     if (!isLoading && !user) {
-      // Using router.push in a client component is fine
-      // but we need to import useRouter from next/navigation
-      const { useRouter } = require("next/navigation");
-      const router = useRouter();
       router.push("/");
     }
-  }, [user, isLoading]);
+  }, [user, isLoading, router]);
+  
+  useEffect(() => {
+    // Start timer
+    timerRef.current = setInterval(() => {
+        setTime(prevTime => prevTime + 1);
+    }, 1000);
+
+    // Enter fullscreen
+    enterFullscreen();
+
+    const handleVisibilityChange = () => {
+        if (document.hidden) {
+            setWarnings(prev => {
+                const newWarnings = prev + 1;
+                if (newWarnings >= MAX_WARNINGS) {
+                    router.push('/dashboard');
+                } else {
+                    setIsAlertDialogOpen(true);
+                }
+                return newWarnings;
+            });
+        }
+    };
+    
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+        if (timerRef.current) clearInterval(timerRef.current);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+        exitFullscreen();
+    };
+  }, [router, enterFullscreen, exitFullscreen]);
+
 
   if (!problem) {
     notFound();
@@ -41,6 +107,12 @@ export default function ProblemPage() {
             </div>
         </div>
     );
+  }
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+    const secs = (seconds % 60).toString().padStart(2, '0');
+    return `${mins}:${secs}`;
   }
 
   return (
@@ -93,6 +165,39 @@ export default function ProblemPage() {
           </div>
         </div>
       </main>
+
+      {/* Focus Mode UI */}
+       <div className="fixed bottom-4 left-4 flex items-center gap-4">
+            <div className="bg-background border rounded-lg p-2 flex items-center gap-2 shadow-lg">
+                <Timer className="h-5 w-5 text-primary" />
+                <span className="font-mono text-lg font-bold">{formatTime(time)}</span>
+            </div>
+            <div className="bg-destructive/20 border border-destructive/50 text-destructive-foreground rounded-lg p-2 flex items-center gap-2 shadow-lg">
+                <AlertTriangle className="h-5 w-5 text-destructive" />
+                <span className="font-mono text-lg font-bold">{warnings}/{MAX_WARNINGS}</span>
+                 <span className="text-sm">Warnings</span>
+            </div>
+      </div>
+      
+       <AlertDialog open={isAlertDialogOpen} onOpenChange={setIsAlertDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+                <AlertTriangle className="h-6 w-6 text-destructive" />
+                <span>Focus Warning</span>
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              You have switched tabs. Please stay focused on the problem. You have {MAX_WARNINGS - warnings} {warnings === MAX_WARNINGS -1 ? 'warning' : 'warnings'} remaining before you are returned to the dashboard.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => setIsAlertDialogOpen(false)}>
+              I Understand
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
     </div>
   );
 }
