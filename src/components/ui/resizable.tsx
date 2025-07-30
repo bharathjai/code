@@ -3,8 +3,9 @@
 import {
   Panel as ResizablePanelPrimitive,
   PanelGroup as PanelGroupPrimitive,
+  PanelResizeHandle as PanelResizeHandlePrimitive,
 } from "react-resizable-panels"
-
+import * as React from "react"
 import { cn } from "@/lib/utils"
 
 import {
@@ -19,9 +20,12 @@ const ResizablePanelGroup = withControllableState(
 
 const ResizablePanel = ResizablePanelPrimitive
 
-const ResizableHandle = withDraggable(
+const ResizableHandle = React.forwardRef<
+  React.ElementRef<typeof PanelResizeHandlePrimitive>,
+  React.ComponentProps<typeof PanelResizeHandlePrimitive> & { withHandle?: boolean}
+>(
   ({ className, withHandle, ...props }, ref) => (
-    <PanelGroupPrimitive.Handle
+    <PanelResizeHandlePrimitive
       ref={ref}
       className={cn(
         "relative flex w-px items-center justify-center bg-border after:absolute after:inset-y-0 after:left-1/2 after:w-1 after:-translate-x-1/2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-1",
@@ -39,8 +43,10 @@ const ResizableHandle = withDraggable(
           </div>
         </div>
       )}
-    </PanelGroupPrimitive.Handle>
+    </PanelResizeHandlePrimitive>
   )
 )
+ResizableHandle.displayName = 'ResizableHandle';
+
 
 export { ResizablePanelGroup, ResizablePanel, ResizableHandle }
