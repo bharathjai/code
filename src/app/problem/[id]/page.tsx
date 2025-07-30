@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -81,10 +82,18 @@ export default function ProblemPage() {
       }
     };
     
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden' && focusModeActive.current) {
+        setIsExitDialogOpen(true);
+      }
+    }
+
     document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       // Ensure we exit fullscreen if the component unmounts for any reason
       if (document.fullscreenElement) {
         document.exitFullscreen();
