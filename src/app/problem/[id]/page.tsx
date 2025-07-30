@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import CodeSubmissionForm from "./CodeSubmissionForm";
 import { AlertTriangle, Timer } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 import {
   AlertDialog,
@@ -27,6 +28,7 @@ export default function ProblemPage() {
   const { user, isLoading } = useUser();
   const params = useParams<{ id: string }>();
   const router = useRouter();
+  const { toast } = useToast();
 
   const problem = problems.find((p) => p.id === params.id);
   
@@ -37,6 +39,7 @@ export default function ProblemPage() {
   const MAX_WARNINGS = 5;
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const escapePressCountRef = useRef(0);
 
   const enterFullscreen = useCallback(() => {
     const element = document.documentElement;
@@ -66,7 +69,6 @@ export default function ProblemPage() {
         setTime(prevTime => prevTime + 1);
     }, 1000);
 
-    // Enter fullscreen
     enterFullscreen();
 
     const handleVisibilityChange = () => {
@@ -74,6 +76,11 @@ export default function ProblemPage() {
             setWarnings(prev => {
                 const newWarnings = prev + 1;
                 if (newWarnings >= MAX_WARNINGS) {
+                    toast({
+                        variant: "destructive",
+                        title: "Focus Mode Terminated",
+                        description: "You have exceeded the maximum number of warnings.",
+                    });
                     router.push('/dashboard');
                 } else {
                     setIsAlertDialogOpen(true);
@@ -82,15 +89,36 @@ export default function ProblemPage() {
             });
         }
     };
+
+    const handleFullscreenChange = () => {
+        if (!document.fullscreenElement) {
+            setIsFullscreen(false);
+            escapePressCountRef.current += 1;
+            if (escapePressCountRef.current >= 2) {
+                toast({
+                    variant: "destructive",
+                    title: "Focus Mode Terminated",
+                    description: "You have left the full-screen mode.",
+                });
+                router.push('/dashboard');
+            }
+        } else {
+            setIsFullscreen(true);
+            escapePressCountRef.current = 0; // Reset if they re-enter fullscreen
+        }
+    };
     
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+
 
     return () => {
         if (timerRef.current) clearInterval(timerRef.current);
         document.removeEventListener('visibilitychange', handleVisibilityChange);
+        document.removeEventListener('fullscreenchange', handleFullscreenChange);
         exitFullscreen();
     };
-  }, [router, enterFullscreen, exitFullscreen]);
+  }, [router, enterFullscreen, exitFullscreen, toast]);
 
 
   if (!problem) {
@@ -102,8 +130,8 @@ export default function ProblemPage() {
         <div className="min-h-screen bg-background">
             <Skeleton className="h-14 w-full" />
             <div className="container mx-auto p-4 grid md:grid-cols-2 lg:grid-cols-5 gap-12 mt-8">
-                <Skeleton className="h-96 w-full md:col-span-1 lg:col-span-2" />
                 <Skeleton className="h-96 w-full md:col-span-1 lg:col-span-3" />
+                <Skeleton className="h-96 w-full md:col-span-1 lg:col-span-2" />
             </div>
         </div>
     );
