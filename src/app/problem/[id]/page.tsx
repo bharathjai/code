@@ -41,8 +41,8 @@ export default function ProblemPage() {
   const enterFullscreen = useCallback(() => {
     const element = document.documentElement;
     if (element.requestFullscreen) {
-      element.requestFullscreen().then(() => setIsFullscreen(true)).catch(err => {
-        console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+      element.requestFullscreen().then(() => setIsFullscreen(true)).catch(() => {
+        // This can fail if not triggered by a user action, so we fail silently.
       });
     }
   }, []);
@@ -101,9 +101,9 @@ export default function ProblemPage() {
     return (
         <div className="min-h-screen bg-background">
             <Skeleton className="h-14 w-full" />
-            <div className="container mx-auto p-4 grid md:grid-cols-2 gap-8 mt-8">
-                <Skeleton className="h-96 w-full" />
-                <Skeleton className="h-96 w-full" />
+            <div className="container mx-auto p-4 grid md:grid-cols-5 gap-12 mt-8">
+                <Skeleton className="h-96 w-full md:col-span-2" />
+                <Skeleton className="h-96 w-full md:col-span-3" />
             </div>
         </div>
     );
