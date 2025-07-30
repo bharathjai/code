@@ -62,18 +62,19 @@ const gradeCodeSubmissionPrompt = ai.definePrompt({
 You will receive a code submission, the programming language, and an array of test cases with inputs and expected outputs.  The test cases are hidden and should be used to accurately assess the correctness and efficiency of the submitted code. Determine a score between 0 and 100, and return useful feedback to the user.
 
 Code:
-```{{{language}}}\n{{{code}}}```
+\`\`\`{{{language}}}
+{{{code}}}\`\`\`
 
 Test Cases:
 {{#each testCases}}
 Input:
-```
+\`\`\`
 {{{this.input}}}
-```
+\`\`\`
 Expected Output:
-```
+\`\`\`
 {{{this.expectedOutput}}}
-```
+\`\`\`
 {{/each}}
 
 Score:`, // Handlebars syntax
