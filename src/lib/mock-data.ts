@@ -41,14 +41,40 @@ export const problems: Problem[] = [
       },
     ],
     hiddenTestCases: [
-      { input: '[3, 3]\\n6', expectedOutput: '[0, 1]' },
-      { input: '[-1, -2, -3, -4, -5]\\n-8', expectedOutput: '[2, 4]' },
-      { input: '[0, 4, 3, 0]\\n0', expectedOutput: '[0, 3]' },
-      { input: '[1, 2, 3, 4, 5]\\n9', expectedOutput: '[3, 4]' },
-      { input: '[-10, 7, 19, 15]\\n9', expectedOutput: '[0, 2]' },
-      { input: '[100, 200, 300, 400]\\n700', expectedOutput: '[2, 3]' },
-      { input: '[-3, 4, 3, 90]\\n0', expectedOutput: '[0, 2]' },
-      { input: '[5, 5, 5, 5]\\n10', expectedOutput: '[0, 1]' },
+        { input: '[3, 3]\n6', expectedOutput: '[0, 1]' },
+        { input: '[-1, -2, -3, -4, -5]\n-8', expectedOutput: '[2, 4]' },
+        { input: '[0, 4, 3, 0]\n0', expectedOutput: '[0, 3]' },
+        { input: '[1, 2, 3, 4, 5]\n9', expectedOutput: '[3, 4]' },
+        { input: '[-10, 7, 19, 15]\n9', expectedOutput: '[0, 2]' },
+        { input: '[100, 200, 300, 400]\n700', expectedOutput: '[2, 3]' },
+        { input: '[-3, 4, 3, 90]\n0', expectedOutput: '[0, 2]' },
+        { input: '[5, 5, 5, 5]\n10', expectedOutput: '[0, 1]' },
+        ...Array.from({ length: 192 }, (_, i) => {
+            const a = Math.floor(Math.random() * 1000) - 500;
+            const b = Math.floor(Math.random() * 1000) - 500;
+            const arr = [a];
+            const otherElements = new Set([a]);
+            for (let j = 0; j < i % 20 + 1; j++) {
+                let next;
+                do {
+                    next = Math.floor(Math.random() * 1000) - 500;
+                } while (otherElements.has(next) || next === b);
+                arr.push(next);
+                otherElements.add(next);
+            }
+            arr.push(b);
+            // Shuffle array
+            for (let j = arr.length - 1; j > 0; j--) {
+                const k = Math.floor(Math.random() * (j + 1));
+                [arr[j], arr[k]] = [arr[k], arr[j]];
+            }
+            const idxA = arr.indexOf(a);
+            const idxB = arr.indexOf(b);
+            return {
+                input: `[${arr.join(', ')}]\n${a + b}`,
+                expectedOutput: `[${Math.min(idxA, idxB)}, ${Math.max(idxA, idxB)}]`
+            };
+        }),
     ],
     points: 100,
   },
@@ -87,6 +113,29 @@ export const problems: Problem[] = [
         { input: '2222222', expectedOutput: 'true' },
         { input: '123454321', expectedOutput: 'true' },
         { input: '1001', expectedOutput: 'true' },
+        { input: '987656789', expectedOutput: 'true' },
+        { input: '987654321', expectedOutput: 'false' },
+        { input: '-101', expectedOutput: 'false' },
+        { input: '12344321', expectedOutput: 'true' },
+        { input: '12345321', expectedOutput: 'false' },
+        { input: '8', expectedOutput: 'true' },
+        { input: '99', expectedOutput: 'true' },
+        { input: '909', expectedOutput: 'true' },
+        { input: '1212121', expectedOutput: 'true' },
+        { input: '121212', expectedOutput: 'false' },
+        ...Array.from({ length: 181 }, (_, i) => {
+            if (i % 3 === 0) { // Palindrome
+                const half = Math.floor(Math.random() * 100000).toString();
+                const num = parseInt(half + half.split('').reverse().join(''));
+                return { input: `${num}`, expectedOutput: 'true'};
+            } else if (i % 3 === 1) { // Not a palindrome
+                const num = Math.floor(Math.random() * 1000000);
+                const isPalindrome = num.toString() === num.toString().split('').reverse().join('');
+                return { input: `${num}`, expectedOutput: isPalindrome ? 'true' : 'false' };
+            } else { // Negative number
+                return { input: `-${Math.floor(Math.random() * 100000)}`, expectedOutput: 'false'};
+            }
+        })
     ],
     points: 100,
   },

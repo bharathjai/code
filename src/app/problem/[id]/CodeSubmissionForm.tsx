@@ -46,7 +46,6 @@ export default function CodeSubmissionForm({ problem }: { problem: Problem }) {
   const { user } = useUser();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<SubmissionResult | null>(null);
-  const [currentTestCase, setCurrentTestCase] = useState(0);
   const { toast } = useToast();
   const router = useRouter();
 
@@ -57,28 +56,6 @@ export default function CodeSubmissionForm({ problem }: { problem: Problem }) {
       code: "",
     },
   });
-
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-    if (isSubmitting) {
-      setCurrentTestCase(0);
-      const totalTestCases = problem.hiddenTestCases.length;
-      // Simulate running test cases one by one
-      timer = setInterval(() => {
-        setCurrentTestCase((prev) => {
-          const next = prev + 1;
-          if (next > totalTestCases) {
-            clearInterval(timer);
-            return totalTestCases;
-          }
-          return next;
-        });
-      }, 150); // Adjust speed of the counter here
-    }
-    return () => {
-      clearInterval(timer);
-    };
-  }, [isSubmitting, problem.hiddenTestCases.length]);
 
 
   async function onSubmit(values: z.infer<typeof submissionSchema>) {
@@ -237,10 +214,6 @@ export default function CodeSubmissionForm({ problem }: { problem: Problem }) {
                                 <Loader2 className="h-4 w-4 animate-spin" />
                                 <span>Running Test Cases...</span>
                             </div>
-                            <div className="font-mono text-center text-lg font-bold text-primary">
-                                {currentTestCase} / {problem.hiddenTestCases.length}
-                            </div>
-                            <Progress value={(currentTestCase / problem.hiddenTestCases.length) * 100} className="w-full h-2" />
                         </div>
                     ) : (
                         getResultCard()
