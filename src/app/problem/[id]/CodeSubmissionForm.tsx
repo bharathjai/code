@@ -46,7 +46,7 @@ export default function CodeSubmissionForm({ problem }: { problem: Problem }) {
   const { user } = useUser();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<SubmissionResult | null>(null);
-  const [progress, setProgress] = useState(0);
+  const [currentTestCase, setCurrentTestCase] = useState(0);
   const { toast } = useToast();
   const router = useRouter();
 
@@ -61,23 +61,24 @@ export default function CodeSubmissionForm({ problem }: { problem: Problem }) {
   useEffect(() => {
     let timer: NodeJS.Timeout;
     if (isSubmitting) {
-      setProgress(0);
-      // Simulate progress for a more engaging feel.
-      // The actual submission time will vary.
+      setCurrentTestCase(0);
+      const totalTestCases = problem.hiddenTestCases.length;
+      // Simulate running test cases one by one
       timer = setInterval(() => {
-        setProgress((prev) => {
-          if (prev >= 95) {
+        setCurrentTestCase((prev) => {
+          const next = prev + 1;
+          if (next > totalTestCases) {
             clearInterval(timer);
-            return 95;
+            return totalTestCases;
           }
-          return prev + 5;
+          return next;
         });
-      }, 150);
+      }, 150); // Adjust speed of the counter here
     }
     return () => {
       clearInterval(timer);
     };
-  }, [isSubmitting]);
+  }, [isSubmitting, problem.hiddenTestCases.length]);
 
 
   async function onSubmit(values: z.infer<typeof submissionSchema>) {
@@ -94,7 +95,6 @@ export default function CodeSubmissionForm({ problem }: { problem: Problem }) {
     setResult(null);
     try {
       const submissionResult = await handleCodeSubmission({ ...values, problemId: problem.id, teamName: user.teamName });
-      setProgress(100);
       setResult(submissionResult);
 
       if (submissionResult.score === 100) {
@@ -233,8 +233,14 @@ export default function CodeSubmissionForm({ problem }: { problem: Problem }) {
                 <TabsContent value="test-result" className="mt-0">
                     {isSubmitting ? (
                         <div className="p-4 space-y-3">
-                            <Progress value={progress} className="w-full" />
-                            <p className="text-sm text-muted-foreground text-center animate-pulse">Running test cases...</p>
+                            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground animate-pulse">
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                                <span>Running Test Cases...</span>
+                            </div>
+                            <div className="font-mono text-center text-lg font-bold text-primary">
+                                {currentTestCase} / {problem.hiddenTestCases.length}
+                            </div>
+                            <Progress value={(currentTestCase / problem.hiddenTestCases.length) * 100} className="w-full h-2" />
                         </div>
                     ) : (
                         getResultCard()
