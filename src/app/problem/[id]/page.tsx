@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
-import { notFound, useParams } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { notFound, useParams, useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
-import { problems } from "@/lib/mock-data";
-import { useRouter } from "next/navigation";
+import { problems, useFocusModeChance } from "@/lib/mock-data";
 
 import Header from "@/components/Header";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,6 +19,7 @@ export default function ProblemPage() {
   const { user, isLoading } = useUser();
   const params = useParams<{ id: string }>();
   const router = useRouter();
+  const focusModeActive = useRef(false);
 
   const problem = problems.find((p) => p.id === params.id);
 
@@ -28,6 +28,42 @@ export default function ProblemPage() {
       router.push("/");
     }
   }, [user, isLoading, router]);
+
+  useEffect(() => {
+    if (!user || !problem) return;
+
+    const enterFullScreen = async () => {
+      try {
+        await document.documentElement.requestFullscreen();
+        focusModeActive.current = true;
+        useFocusModeChance(user.teamName);
+      } catch (err) {
+        console.error("Error attempting to enable full-screen mode:", err);
+        // Handle cases where fullscreen is denied or not supported
+        alert("Could not enter focus mode. Please enable fullscreen permissions.");
+        router.push("/dashboard");
+      }
+    };
+
+    const handleFullscreenChange = () => {
+      // document.fullscreenElement will be null if we exited fullscreen
+      if (!document.fullscreenElement && focusModeActive.current) {
+        focusModeActive.current = false; // Prevent re-triggering
+        router.push("/dashboard?terminated=true");
+      }
+    };
+    
+    enterFullScreen();
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      // Ensure we exit fullscreen if the component unmounts for any reason
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      }
+    };
+  }, [user, problem, router]);
 
   if (!problem) {
     notFound();

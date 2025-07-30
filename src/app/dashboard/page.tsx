@@ -1,22 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useUser } from "@/context/UserContext";
 import Header from "@/components/Header";
 import CountdownTimer from "@/components/CountdownTimer";
-import { problems, getSolvedProblems } from "@/lib/mock-data";
+import { problems, getSolvedProblems, getRemainingChances } from "@/lib/mock-data";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Ban } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import FocusModeTerminated from "./FocusModeTerminated";
 
 export default function DashboardPage() {
   const { user, isLoading } = useUser();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [solvedProblems, setSolvedProblems] = useState<string[]>([]);
+  const [remainingChances, setRemainingChances] = useState(2);
+
+  const terminated = searchParams.get('terminated') === 'true';
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -27,6 +32,7 @@ export default function DashboardPage() {
   useEffect(() => {
     if (user) {
       setSolvedProblems(getSolvedProblems(user.teamName));
+      setRemainingChances(getRemainingChances(user.teamName));
     }
   }, [user]);
 
@@ -45,32 +51,50 @@ export default function DashboardPage() {
     );
   }
 
+  const noChancesLeft = remainingChances <= 0;
+
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-grow container mx-auto p-4 md:p-8 max-w-5xl">
+        {terminated && <FocusModeTerminated />}
         <h1 className="font-headline text-3xl md:text-4xl font-bold mb-4">
           Welcome, {user.username}!
         </h1>
         <p className="text-muted-foreground mb-8">
-            The clock is ticking. Choose a problem to begin.
+            The clock is ticking. Choose a problem to begin. You have {remainingChances} chance{remainingChances !== 1 ? 's' : ''} left.
         </p>
 
         <CountdownTimer />
 
         <h2 className="font-headline text-2xl font-bold mb-6">Problems</h2>
+         {noChancesLeft && (
+            <Card className="mb-8 border-destructive bg-destructive/10">
+                <CardHeader className="flex-row items-center gap-4">
+                    <Ban className="w-8 h-8 text-destructive" />
+                    <div>
+                        <CardTitle className="text-destructive">No Attempts Left</CardTitle>
+                        <CardDescription className="text-destructive/80">
+                            Your team has used all of its chances. You can no longer solve problems.
+                        </CardDescription>
+                    </div>
+                </CardHeader>
+            </Card>
+        )}
         <div className="grid gap-6 md:grid-cols-2">
           {problems.map((problem) => {
             const isSolved = solvedProblems.includes(problem.id);
+            const isDisabled = isSolved || noChancesLeft;
+
             return (
-                <Card key={problem.id} className={cn("flex flex-col", isSolved && "filter blur-sm pointer-events-none")}>
+                <Card key={problem.id} className={cn("flex flex-col", isDisabled && "filter blur-sm pointer-events-none")}>
                 <CardHeader>
                     <CardTitle className="font-headline">{problem.title}</CardTitle>
                     <CardDescription className="line-clamp-2">{problem.statement}</CardDescription>
                 </CardHeader>
                 <CardContent className="flex-grow"></CardContent>
                 <CardFooter>
-                    <Button asChild className="w-full" disabled={isSolved}>
+                    <Button asChild className="w-full" disabled={isDisabled}>
                     <Link href={`/problem/${problem.id}`}>
                         Start <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
