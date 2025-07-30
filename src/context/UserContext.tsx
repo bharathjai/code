@@ -5,6 +5,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 type User = {
   username: string;
   teamName: string;
+  isAdmin?: boolean;
 };
 
 type UserContextType = {
@@ -32,11 +33,14 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const setUser = (user: User | null) => {
-    setUserState(user);
     if (user) {
-      sessionStorage.setItem("borderland-user", JSON.stringify(user));
+        const isAdmin = user.username === 'admin';
+        const userWithRole = { ...user, isAdmin };
+        setUserState(userWithRole);
+        sessionStorage.setItem("borderland-user", JSON.stringify(userWithRole));
     } else {
-      sessionStorage.removeItem("borderland-user");
+        setUserState(null);
+        sessionStorage.removeItem("borderland-user");
     }
   };
 

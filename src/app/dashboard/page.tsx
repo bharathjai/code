@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useUser } from "@/context/UserContext";
 import Header from "@/components/Header";
 import CountdownTimer from "@/components/CountdownTimer";
+import AdminPanel from "@/components/AdminPanel";
 import { problems, getSolvedProblems, getRemainingChances } from "@/lib/mock-data";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,8 @@ export default function DashboardPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [solvedProblems, setSolvedProblems] = useState<string[]>([]);
-  const [remainingChances, setRemainingChances] = useState(2);
+  const [remainingChances, setRemainingChances] = useState(5);
+  const [contestStarted, setContestStarted] = useState(false);
 
   const terminated = searchParams.get('terminated') === 'true';
 
@@ -34,7 +36,22 @@ export default function DashboardPage() {
       setSolvedProblems(getSolvedProblems(user.teamName));
       setRemainingChances(getRemainingChances(user.teamName));
     }
+    const handleStorageChange = () => {
+        const endTime = localStorage.getItem('contestEndTime');
+        setContestStarted(!!endTime);
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    handleStorageChange(); 
+
+    return () => {
+        window.removeEventListener('storage', handleStorageChange);
+    };
   }, [user]);
+
+  const handleContestStart = () => {
+    setContestStarted(true);
+  }
 
   if (isLoading || !user) {
     return (
@@ -65,9 +82,11 @@ export default function DashboardPage() {
             The clock is ticking. Choose a problem to begin. You have {remainingChances} chance{remainingChances !== 1 ? 's' : ''} left.
         </p>
 
+        {user.isAdmin && <AdminPanel onContestStart={handleContestStart} />}
+
         <CountdownTimer />
 
-        <h2 className="font-headline text-2xl font-bold mb-6">Problems</h2>
+        <h2 className="font-headline text-2xl font-bold mt-8 mb-6">Problems</h2>
          {noChancesLeft && (
             <Card className="mb-8 border-destructive bg-destructive/10">
                 <CardHeader className="flex-row items-center gap-4">
@@ -84,10 +103,10 @@ export default function DashboardPage() {
         <div className="grid gap-6 md:grid-cols-2">
           {problems.map((problem) => {
             const isSolved = solvedProblems.includes(problem.id);
-            const isDisabled = isSolved || noChancesLeft;
+            const isDisabled = isSolved || noChancesLeft || !contestStarted;
 
             return (
-                <Card key={problem.id} className={cn("flex flex-col", isDisabled && "filter blur-sm pointer-events-none")}>
+                <Card key={problem.id} className={cn("flex flex-col", (isDisabled && contestStarted) && "filter blur-sm pointer-events-none")}>
                 <CardHeader>
                     <CardTitle className="font-headline">{problem.title}</CardTitle>
                     <CardDescription className="line-clamp-2">{problem.statement}</CardDescription>
