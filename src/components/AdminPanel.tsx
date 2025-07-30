@@ -6,7 +6,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Label } from './ui/label';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
-import { PlayCircle, Settings, Trash2, PauseCircle, Resume } from 'lucide-react';
+import { PlayCircle, Settings, Trash2, PauseCircle, Play } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
   AlertDialog,
@@ -140,7 +140,7 @@ export default function AdminPanel({ onContestStart }: AdminPanelProps) {
                     </Button>
                 ) : isPaused ? (
                      <Button onClick={handleResumeContest} className="w-full sm:w-auto flex-grow bg-green-600 hover:bg-green-700">
-                        <Resume className="mr-2" /> Resume Contest
+                        <Play className="mr-2" /> Resume Contest
                     </Button>
                 ) : (
                     <Button onClick={handlePauseContest} variant="outline" className="w-full sm:w-auto flex-grow">
