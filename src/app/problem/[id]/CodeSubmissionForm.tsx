@@ -13,7 +13,6 @@ import {
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import {
@@ -23,15 +22,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Progress } from "@/components/ui/progress";
 import { handleCodeSubmission } from "./actions";
 import type { GradeCodeSubmissionOutput } from "@/ai/flows/grade-code-submission";
 import { Loader2, Send, ServerCrash, CheckCircle2, FileCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@/context/UserContext";
 import { problems, updateLeaderboard, markProblemAsSolved, Problem } from "@/lib/mock-data";
+import CodeEditor from "@/components/CodeEditor";
 
 const submissionSchema = z.object({
   language: z.enum(["python", "cpp", "java"]),
@@ -169,11 +167,11 @@ export default function CodeSubmissionForm({ problem }: { problem: Problem }) {
                     render={({ field }) => (
                     <FormItem className="h-full">
                         <FormControl className="h-full">
-                        <Textarea
-                            placeholder="Write your code here..."
-                            className="font-code h-full w-full resize-none border-0 rounded-none focus-visible:ring-0 focus-visible:ring-offset-0 text-primary"
-                            {...field}
-                        />
+                            <CodeEditor 
+                                value={field.value}
+                                onChange={field.onChange}
+                                language={form.watch("language")}
+                            />
                         </FormControl>
                         <FormMessage />
                     </FormItem>

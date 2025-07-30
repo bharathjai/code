@@ -1,0 +1,99 @@
+
+"use client";
+
+import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
+
+interface CodeEditorProps {
+    value: string;
+    onChange: (value: string) => void;
+    language: 'python' | 'cpp' | 'java';
+}
+
+
+const customStyle = {
+    ...vscDarkPlus,
+    'pre[class*="language-"]': {
+        ...vscDarkPlus['pre[class*="language-"]'],
+        backgroundColor: 'hsl(var(--card))',
+        color: '#d4d4d4',
+        textShadow: 'none',
+        fontFamily: 'var(--font-code)',
+        fontSize: '14px',
+        lineHeight: '1.5',
+        padding: '1rem',
+    },
+    'code[class*="language-"]': {
+        ...vscDarkPlus['code[class*="language-"]'],
+        backgroundColor: 'transparent',
+        color: '#d4d4d4',
+        textShadow: 'none',
+        fontFamily: 'var(--font-code)',
+        fontSize: '14px',
+        lineHeight: '1.5',
+    },
+    '.token.keyword': {
+        color: '#569cd6',
+    },
+    '.token.function': {
+        color: '#dcdcaa',
+    },
+    '.token.string': {
+        color: '#ce9178',
+    },
+    '.token.number': {
+        color: '#b5cea8',
+    },
+    '.token.comment': {
+        color: '#6a9955',
+        fontStyle: 'italic',
+    },
+    '.token.operator': {
+        color: '#d4d4d4',
+    },
+    '.token.punctuation': {
+        color: '#d4d4d4',
+    },
+     '.token.className': {
+        color: '#4ec9b0'
+    }
+};
+
+export default function CodeEditor({ value, onChange, language }: CodeEditorProps) {
+    return (
+        <div className="relative h-full w-full font-code">
+            <SyntaxHighlighter
+                language={language}
+                style={customStyle}
+                showLineNumbers
+                wrapLines
+                customStyle={{
+                    width: '100%',
+                    height: '100%',
+                    margin: 0,
+                    border: 'none',
+                    borderRadius: 0,
+                }}
+                 codeTagProps={{
+                    style: {
+                      fontFamily: 'inherit',
+                    },
+                  }}
+            >
+                {value}
+            </SyntaxHighlighter>
+            <textarea
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+                spellCheck="false"
+                className="absolute top-0 left-0 w-full h-full p-4 box-border bg-transparent text-transparent caret-white resize-none border-0 outline-none font-inherit text-sm leading-relaxed"
+                style={{
+                     lineHeight: '1.5',
+                     fontSize: '14px',
+                     fontFamily: "var(--font-code)",
+                     paddingLeft: '4rem', // To account for line numbers
+                }}
+            />
+        </div>
+    );
+};
