@@ -3,7 +3,7 @@ export const problems = [
     id: '1',
     title: 'Two Sum',
     statement:
-      'Given an array of integers `nums` and an integer `target`, return indices of the two numbers such that they add up to `target`.\n\nYou may assume that each input would have exactly one solution, and you may not use the same element twice.\n\nYou can return the answer in any order.',
+      'Given an array of integers `nums` and an integer `target`, return indices of the two numbers such that they add up to `target`.\\n\\nYou may assume that each input would have exactly one solution, and you may not use the same element twice.\\n\\nYou can return the answer in any order.',
     inputFormat: 'An array of integers `nums` and an integer `target`.',
     outputFormat: 'An array of two integers representing the indices.',
     sampleCases: [
@@ -19,11 +19,11 @@ export const problems = [
       },
     ],
     hiddenTestCases: [
-      { input: '[3, 3]\n6', expectedOutput: '[0, 1]' },
-      { input: '[-1, -2, -3, -4, -5]\n-8', expectedOutput: '[2, 4]' },
-      { input: '[0, 4, 3, 0]\n0', expectedOutput: '[0, 3]' },
+      { input: '[3, 3]\\n6', expectedOutput: '[0, 1]' },
+      { input: '[-1, -2, -3, -4, -5]\\n-8', expectedOutput: '[2, 4]' },
+      { input: '[0, 4, 3, 0]\\n0', expectedOutput: '[0, 3]' },
     ],
-    points: 10,
+    points: 100,
   },
   {
     id: '2',
@@ -54,7 +54,7 @@ export const problems = [
         { input: '12345', expectedOutput: 'false' },
         { input: '0', expectedOutput: 'true' },
     ],
-    points: 10,
+    points: 100,
   },
 ];
 
