@@ -3,6 +3,7 @@ import './globals.css';
 import { UserProvider } from '@/context/UserContext';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
+import MatrixBackground from '@/components/MatrixBackground';
 
 export const metadata: Metadata = {
   title: 'BorderlandCoder',
@@ -23,8 +24,7 @@ export default function RootLayout({
       </head>
       <body className={cn('font-body antialiased min-h-screen bg-background')}>
         <div className="relative h-full w-full">
-            <div className="stars"></div>
-            <div className="stars-2"></div>
+            <MatrixBackground />
             <div className="relative z-10">
                 <UserProvider>
                     {children}

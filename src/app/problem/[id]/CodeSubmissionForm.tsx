@@ -171,7 +171,7 @@ export default function CodeSubmissionForm({ problem }: { problem: Problem }) {
                         <FormControl className="h-full">
                         <Textarea
                             placeholder="Write your code here..."
-                            className="font-code h-full w-full resize-none border-0 rounded-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                            className="font-code h-full w-full resize-none border-0 rounded-none focus-visible:ring-0 focus-visible:ring-offset-0 text-primary"
                             {...field}
                         />
                         </FormControl>
