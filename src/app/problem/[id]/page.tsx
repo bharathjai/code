@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { notFound, useRouter, useParams } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { useUser } from "@/context/UserContext";
 import { problems } from "@/lib/mock-data";
 
@@ -13,16 +13,19 @@ import { Terminal } from "lucide-react";
 
 export default function ProblemPage() {
   const { user, isLoading } = useUser();
-  const router = useRouter();
   const params = useParams<{ id: string }>();
 
   const problem = problems.find((p) => p.id === params.id);
 
   useEffect(() => {
     if (!isLoading && !user) {
+      // Using router.push in a client component is fine
+      // but we need to import useRouter from next/navigation
+      const { useRouter } = require("next/navigation");
+      const router = useRouter();
       router.push("/");
     }
-  }, [user, isLoading, router]);
+  }, [user, isLoading]);
 
   if (!problem) {
     notFound();
@@ -47,9 +50,9 @@ export default function ProblemPage() {
         <h1 className="font-headline text-3xl font-bold mb-2">{problem.title}</h1>
         <p className="text-muted-foreground mb-8">Problem ID: {problem.id}</p>
 
-        <div className="grid md:grid-cols-2 md:gap-12">
+        <div className="grid md:grid-cols-5 md:gap-12">
           {/* Left side: Problem Description */}
-          <div className="prose prose-invert max-w-none mb-8 md:mb-0">
+          <div className="prose prose-invert max-w-none mb-8 md:mb-0 md:col-span-2">
             <Accordion type="multiple" defaultValue={['statement', 'samples']} className="w-full">
               <AccordionItem value="statement">
                 <AccordionTrigger className="font-headline text-lg">Problem Statement</AccordionTrigger>
@@ -85,7 +88,7 @@ export default function ProblemPage() {
           </div>
 
           {/* Right side: Code Editor */}
-          <div>
+          <div className="md:col-span-3">
             <CodeSubmissionForm problemId={problem.id} />
           </div>
         </div>
