@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -25,9 +25,10 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Progress } from "@/components/ui/progress";
 import { handleCodeSubmission } from "./actions";
 import type { GradeCodeSubmissionOutput } from "@/ai/flows/grade-code-submission";
-import { Loader2, Send, ServerCrash, CheckCircle2, FlaskConical, FileCheck } from "lucide-react";
+import { Loader2, Send, ServerCrash, CheckCircle2, FileCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@/context/UserContext";
 import { problems, updateLeaderboard, markProblemAsSolved, Problem } from "@/lib/mock-data";
@@ -45,6 +46,7 @@ export default function CodeSubmissionForm({ problem }: { problem: Problem }) {
   const { user } = useUser();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<SubmissionResult | null>(null);
+  const [progress, setProgress] = useState(0);
   const { toast } = useToast();
   const router = useRouter();
 
@@ -55,6 +57,28 @@ export default function CodeSubmissionForm({ problem }: { problem: Problem }) {
       code: "",
     },
   });
+
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (isSubmitting) {
+      setProgress(0);
+      // Simulate progress for a more engaging feel.
+      // The actual submission time will vary.
+      timer = setInterval(() => {
+        setProgress((prev) => {
+          if (prev >= 95) {
+            clearInterval(timer);
+            return 95;
+          }
+          return prev + 5;
+        });
+      }, 150);
+    }
+    return () => {
+      clearInterval(timer);
+    };
+  }, [isSubmitting]);
+
 
   async function onSubmit(values: z.infer<typeof submissionSchema>) {
     if (!user) {
@@ -70,7 +94,7 @@ export default function CodeSubmissionForm({ problem }: { problem: Problem }) {
     setResult(null);
     try {
       const submissionResult = await handleCodeSubmission({ ...values, problemId: problem.id, teamName: user.teamName });
-      
+      setProgress(100);
       setResult(submissionResult);
 
       if (submissionResult.score === 100) {
@@ -208,9 +232,9 @@ export default function CodeSubmissionForm({ problem }: { problem: Problem }) {
                 </TabsList>
                 <TabsContent value="test-result" className="mt-0">
                     {isSubmitting ? (
-                        <div className="flex items-center gap-2 p-4 text-muted-foreground">
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                            <span>Running test cases...</span>
+                        <div className="p-4 space-y-3">
+                            <Progress value={progress} className="w-full" />
+                            <p className="text-sm text-muted-foreground text-center animate-pulse">Running test cases...</p>
                         </div>
                     ) : (
                         getResultCard()
