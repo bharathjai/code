@@ -39,8 +39,7 @@ export default function ProblemPage() {
   const MAX_WARNINGS = 5;
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const escapePressCountRef = useRef(0);
-
+  
   const enterFullscreen = useCallback(() => {
     const element = document.documentElement;
     if (element.requestFullscreen) {
@@ -93,18 +92,15 @@ export default function ProblemPage() {
     const handleFullscreenChange = () => {
         if (!document.fullscreenElement) {
             setIsFullscreen(false);
-            escapePressCountRef.current += 1;
-            if (escapePressCountRef.current >= 2) {
-                toast({
-                    variant: "destructive",
-                    title: "Focus Mode Terminated",
-                    description: "You have left the full-screen mode.",
-                });
-                router.push('/dashboard');
-            }
+            // Redirect on the first exit from fullscreen
+            toast({
+                variant: "destructive",
+                title: "Focus Mode Terminated",
+                description: "You have left the full-screen mode.",
+            });
+            router.push('/dashboard');
         } else {
             setIsFullscreen(true);
-            escapePressCountRef.current = 0; // Reset if they re-enter fullscreen
         }
     };
     
@@ -130,8 +126,8 @@ export default function ProblemPage() {
         <div className="min-h-screen bg-background">
             <Skeleton className="h-14 w-full" />
             <div className="container mx-auto p-4 grid md:grid-cols-2 lg:grid-cols-5 gap-12 mt-8">
-                <Skeleton className="h-96 w-full md:col-span-1 lg:col-span-3" />
                 <Skeleton className="h-96 w-full md:col-span-1 lg:col-span-2" />
+                <Skeleton className="h-96 w-full md:col-span-1 lg:col-span-3" />
             </div>
         </div>
     );
