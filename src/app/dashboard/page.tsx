@@ -11,10 +11,11 @@ import AdminPanel from "@/components/AdminPanel";
 import { problems, getSolvedProblems, getRemainingChances } from "@/lib/mock-data";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Ban } from "lucide-react";
+import { ArrowRight, Ban, PartyPopper } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import FocusModeTerminated from "./FocusModeTerminated";
+import ConfettiCannon from "@/components/ConfettiCannon";
 
 export default function DashboardPage() {
   const { user, isLoading } = useUser();
@@ -23,6 +24,7 @@ export default function DashboardPage() {
   const [solvedProblems, setSolvedProblems] = useState<string[]>([]);
   const [remainingChances, setRemainingChances] = useState(5);
   const [contestStarted, setContestStarted] = useState(false);
+  const [allProblemsSolved, setAllProblemsSolved] = useState(false);
 
   const terminated = searchParams.get('terminated') === 'true';
 
@@ -34,8 +36,12 @@ export default function DashboardPage() {
   
   useEffect(() => {
     if (user) {
-      setSolvedProblems(getSolvedProblems(user.teamName));
+      const solved = getSolvedProblems(user.teamName);
+      setSolvedProblems(solved);
       setRemainingChances(getRemainingChances(user.teamName));
+      if (solved.length > 0 && solved.length === problems.length) {
+          setAllProblemsSolved(true);
+      }
     }
     const handleStorageChange = () => {
         const endTime = localStorage.getItem('contestEndTime');
@@ -73,6 +79,7 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen flex flex-col">
+      {allProblemsSolved && <ConfettiCannon />}
       <Header />
       <main className="flex-grow container mx-auto p-4 md:p-8 max-w-5xl">
         {terminated && <FocusModeTerminated />}
@@ -86,9 +93,23 @@ export default function DashboardPage() {
         {user.isAdmin && <AdminPanel onContestStart={handleContestStart} />}
 
         <CountdownTimer />
+        
+        {allProblemsSolved && (
+            <Card className="mb-8 border-green-500 bg-green-500/10">
+                 <CardHeader className="flex-row items-center gap-4">
+                    <PartyPopper className="w-8 h-8 text-green-500" />
+                    <div>
+                        <CardTitle className="text-green-400">Congratulations!</CardTitle>
+                        <CardDescription className="text-green-400/80">
+                            Your team has solved all the problems!
+                        </CardDescription>
+                    </div>
+                </CardHeader>
+            </Card>
+        )}
 
         <h2 className="font-headline text-2xl font-bold mt-8 mb-6">Problems</h2>
-         {noChancesLeft && (
+         {noChancesLeft && !allProblemsSolved && (
             <Card className="mb-8 border-destructive bg-destructive/10">
                 <CardHeader className="flex-row items-center gap-4">
                     <Ban className="w-8 h-8 text-destructive" />
@@ -107,7 +128,7 @@ export default function DashboardPage() {
             const isDisabled = isSolved || noChancesLeft || !contestStarted;
 
             return (
-                <Card key={problem.id} className={cn("flex flex-col", isSolved && "filter blur-sm pointer-events-none")}>
+                <Card key={problem.id} className={cn("flex flex-col", (isSolved || allProblemsSolved) && "filter blur-sm pointer-events-none")}>
                 <CardHeader>
                     <CardTitle className="font-headline">{problem.title}</CardTitle>
                     <CardDescription className="line-clamp-2">{problem.statement}</CardDescription>
