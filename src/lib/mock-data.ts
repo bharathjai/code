@@ -1,3 +1,4 @@
+
 export type Problem = {
     id: string;
     title: string;
@@ -43,6 +44,11 @@ export const problems: Problem[] = [
       { input: '[3, 3]\\n6', expectedOutput: '[0, 1]' },
       { input: '[-1, -2, -3, -4, -5]\\n-8', expectedOutput: '[2, 4]' },
       { input: '[0, 4, 3, 0]\\n0', expectedOutput: '[0, 3]' },
+      { input: '[1, 2, 3, 4, 5]\\n9', expectedOutput: '[3, 4]' },
+      { input: '[-10, 7, 19, 15]\\n9', expectedOutput: '[0, 2]' },
+      { input: '[100, 200, 300, 400]\\n700', expectedOutput: '[2, 3]' },
+      { input: '[-3, 4, 3, 90]\\n0', expectedOutput: '[0, 2]' },
+      { input: '[5, 5, 5, 5]\\n10', expectedOutput: '[0, 1]' },
     ],
     points: 100,
   },
@@ -75,6 +81,12 @@ export const problems: Problem[] = [
         { input: '12321', expectedOutput: 'true' },
         { input: '12345', expectedOutput: 'false' },
         { input: '0', expectedOutput: 'true' },
+        { input: '1', expectedOutput: 'true' },
+        { input: '11', expectedOutput: 'true' },
+        { input: '1000021', expectedOutput: 'false' },
+        { input: '2222222', expectedOutput: 'true' },
+        { input: '123454321', expectedOutput: 'true' },
+        { input: '1001', expectedOutput: 'true' },
     ],
     points: 100,
   },
