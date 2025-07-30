@@ -1,9 +1,11 @@
+
 "use client";
 
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -44,6 +46,7 @@ export default function CodeSubmissionForm({ problemId }: { problemId: string })
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<SubmissionResult | null>(null);
   const { toast } = useToast();
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof submissionSchema>>({
     resolver: zodResolver(submissionSchema),
@@ -67,13 +70,21 @@ export default function CodeSubmissionForm({ problemId }: { problemId: string })
     setResult(null);
     try {
       const submissionResult = await handleCodeSubmission({ ...values, problemId, teamName: user.teamName });
-      setResult(submissionResult);
+      
 
       if (submissionResult.score === 100) {
         const problem = problems.find(p => p.id === problemId);
         if (problem?.points) {
             updateLeaderboard(user.teamName, problem.points);
         }
+        toast({
+            title: "Success!",
+            description: "You've successfully completed the problem.",
+            className: "bg-green-500 text-white",
+        });
+        router.push("/dashboard");
+      } else {
+        setResult(submissionResult);
       }
 
     } catch (error) {
