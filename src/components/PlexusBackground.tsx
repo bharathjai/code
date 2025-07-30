@@ -42,7 +42,7 @@ const PlexusBackground = () => {
             draw() {
                 ctx!.beginPath();
                 ctx!.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                ctx!.fillStyle = '#FFD700';
+                ctx!.fillStyle = '#00FF00';
                 ctx!.fill();
             }
 
@@ -75,7 +75,7 @@ const PlexusBackground = () => {
 
                     if (distance < 100) {
                         opacityValue = 1 - distance / 100;
-                        ctx!.strokeStyle = `rgba(255, 215, 0, ${opacityValue})`;
+                        ctx!.strokeStyle = `rgba(0, 255, 0, ${opacityValue})`;
                         ctx!.lineWidth = 1;
                         ctx!.beginPath();
                         ctx!.moveTo(points[a].x, points[a].y);
