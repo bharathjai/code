@@ -1,6 +1,9 @@
 "use client"
 
-import { PanelGroup as PanelGroupPrimitive } from "react-resizable-panels"
+import {
+  Panel as ResizablePanelPrimitive,
+  PanelGroup as PanelGroupPrimitive,
+} from "react-resizable-panels"
 
 import { cn } from "@/lib/utils"
 
@@ -14,7 +17,7 @@ const ResizablePanelGroup = withControllableState(
   withImperativeHandle(PanelGroupPrimitive)
 )
 
-const ResizablePanel = PanelGroupPrimitive.Panel
+const ResizablePanel = ResizablePanelPrimitive
 
 const ResizableHandle = withDraggable(
   ({ className, withHandle, ...props }, ref) => (
