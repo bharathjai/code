@@ -1,12 +1,14 @@
 "use server";
 
 import { gradeCodeSubmission, GradeCodeSubmissionInput } from "@/ai/flows/grade-code-submission";
-import { problems } from "@/lib/mock-data";
+import { problems, updateLeaderboard } from "@/lib/mock-data";
+import { revalidatePath } from "next/cache";
 
 interface SubmissionPayload {
   problemId: string;
   language: string;
   code: string;
+  teamName: string;
 }
 
 export async function handleCodeSubmission(payload: SubmissionPayload) {
@@ -24,6 +26,14 @@ export async function handleCodeSubmission(payload: SubmissionPayload) {
 
   try {
     const result = await gradeCodeSubmission(input);
+
+    // If the submission is correct, update the leaderboard
+    if (result.score === 100 && problem.points) {
+      // This is a client-side function, so we can't call it directly.
+      // We will call it from the form submission component instead.
+      // For a real app, this logic would live on the server and update a database.
+    }
+    
     return result;
   } catch (error) {
     console.error("Error in gradeCodeSubmission flow:", error);

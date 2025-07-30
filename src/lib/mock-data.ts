@@ -23,6 +23,7 @@ export const problems = [
       { input: '[-1, -2, -3, -4, -5]\n-8', expectedOutput: '[2, 4]' },
       { input: '[0, 4, 3, 0]\n0', expectedOutput: '[0, 3]' },
     ],
+    points: 10,
   },
   {
     id: '2',
@@ -52,7 +53,8 @@ export const problems = [
         { input: '12321', expectedOutput: 'true' },
         { input: '12345', expectedOutput: 'false' },
         { input: '0', expectedOutput: 'true' },
-    ]
+    ],
+    points: 10,
   },
 ];
 
@@ -66,3 +68,32 @@ export const leaderboard = [
   { rank: 7, teamName: 'Full Stack Attack', score: 85 },
   { rank: 8, teamName: 'Binary Bandits', score: 70 },
 ];
+
+// New types and functions for dynamic leaderboard
+export type LeaderboardEntry = {
+  teamName: string;
+  score: number;
+};
+
+export function getLeaderboard(): LeaderboardEntry[] {
+  if (typeof window === 'undefined') {
+    return [];
+  }
+  const storedLeaderboard = sessionStorage.getItem("borderland-leaderboard");
+  return storedLeaderboard ? JSON.parse(storedLeaderboard) : [];
+}
+
+export function updateLeaderboard(teamName: string, points: number) {
+    if (typeof window === 'undefined') return;
+
+    const leaderboard = getLeaderboard();
+    const teamIndex = leaderboard.findIndex(entry => entry.teamName === teamName);
+
+    if (teamIndex > -1) {
+        leaderboard[teamIndex].score += points;
+    } else {
+        leaderboard.push({ teamName, score: points });
+    }
+
+    sessionStorage.setItem("borderland-leaderboard", JSON.stringify(leaderboard));
+}

@@ -27,6 +27,8 @@ import { handleCodeSubmission } from "./actions";
 import type { GradeCodeSubmissionOutput } from "@/ai/flows/grade-code-submission";
 import { Loader2, Send, ServerCrash, CheckCircle2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useUser } from "@/context/UserContext";
+import { problems, updateLeaderboard } from "@/lib/mock-data";
 
 const submissionSchema = z.object({
   language: z.enum(["python", "cpp", "java"]),
@@ -38,6 +40,7 @@ const submissionSchema = z.object({
 type SubmissionResult = GradeCodeSubmissionOutput & { error?: string };
 
 export default function CodeSubmissionForm({ problemId }: { problemId: string }) {
+  const { user } = useUser();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<SubmissionResult | null>(null);
   const { toast } = useToast();
@@ -51,11 +54,28 @@ export default function CodeSubmissionForm({ problemId }: { problemId: string })
   });
 
   async function onSubmit(values: z.infer<typeof submissionSchema>) {
+    if (!user) {
+        toast({
+            variant: "destructive",
+            title: "Not Authenticated",
+            description: "You must be logged in to submit a solution.",
+        });
+        return;
+    }
+
     setIsSubmitting(true);
     setResult(null);
     try {
-      const submissionResult = await handleCodeSubmission({ ...values, problemId });
+      const submissionResult = await handleCodeSubmission({ ...values, problemId, teamName: user.teamName });
       setResult(submissionResult);
+
+      if (submissionResult.score === 100) {
+        const problem = problems.find(p => p.id === problemId);
+        if (problem?.points) {
+            updateLeaderboard(user.teamName, problem.points);
+        }
+      }
+
     } catch (error) {
       console.error(error);
       setResult({ score: 0, feedback: "An unexpected error occurred.", error: "Failed to grade submission." });

@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
 import Header from "@/components/Header";
-import { leaderboard } from "@/lib/mock-data";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getLeaderboard, LeaderboardEntry } from "@/lib/mock-data";
+import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Trophy } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,12 +13,22 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function LeaderboardPage() {
     const { user, isLoading } = useUser();
     const router = useRouter();
+    const [leaderboardData, setLeaderboardData] = useState<LeaderboardEntry[]>([]);
 
     useEffect(() => {
         if (!isLoading && !user) {
-        router.push("/");
+            router.push("/");
         }
     }, [user, isLoading, router]);
+
+    useEffect(() => {
+        if (user) {
+            const data = getLeaderboard();
+            const sortedData = [...data].sort((a, b) => b.score - a.score);
+            setLeaderboardData(sortedData);
+        }
+    }, [user]);
+
 
     if (isLoading || !user) {
         return (
@@ -61,17 +71,25 @@ export default function LeaderboardPage() {
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {leaderboard.map((entry) => (
-                    <TableRow key={entry.rank}>
-                        <TableCell className="font-medium text-center">
-                            <span className={`font-bold text-lg ${getRankColor(entry.rank)}`}>
-                                {entry.rank}
-                            </span>
-                        </TableCell>
-                        <TableCell className="font-semibold">{entry.teamName}</TableCell>
-                        <TableCell className="text-right font-mono font-bold text-primary">{entry.score}</TableCell>
-                    </TableRow>
-                    ))}
+                    {leaderboardData.length > 0 ? (
+                        leaderboardData.map((entry, index) => (
+                        <TableRow key={entry.teamName}>
+                            <TableCell className="font-medium text-center">
+                                <span className={`font-bold text-lg ${getRankColor(index + 1)}`}>
+                                    {index + 1}
+                                </span>
+                            </TableCell>
+                            <TableCell className="font-semibold">{entry.teamName}</TableCell>
+                            <TableCell className="text-right font-mono font-bold text-primary">{entry.score}</TableCell>
+                        </TableRow>
+                        ))
+                    ) : (
+                        <TableRow>
+                            <TableCell colSpan={3} className="text-center text-muted-foreground py-8">
+                                No teams have scored any points yet. Be the first!
+                            </TableCell>
+                        </TableRow>
+                    )}
                 </TableBody>
                 </Table>
             </CardContent>
