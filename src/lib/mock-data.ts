@@ -152,7 +152,7 @@ export function markProblemAsSolved(teamName: string, problemId: string) {
 }
 
 // Functions for tracking focus mode chances
-const MAX_CHANCES = 2;
+const MAX_CHANCES = 5;
 
 type FocusModeTracker = {
     [teamName: string]: number;

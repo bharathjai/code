@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
 import { problems, useFocusModeChance } from "@/lib/mock-data";
@@ -14,14 +14,38 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
+import FocusModeExitDialog from "./FocusModeExitDialog";
 
 export default function ProblemPage() {
   const { user, isLoading } = useUser();
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const focusModeActive = useRef(false);
+  const [isExitDialogOpen, setIsExitDialogOpen] = useState(false);
 
   const problem = problems.find((p) => p.id === params.id);
+
+  const enterFullScreen = async () => {
+    try {
+      await document.documentElement.requestFullscreen();
+      focusModeActive.current = true;
+    } catch (err) {
+      console.error("Error attempting to enable full-screen mode:", err);
+      alert("Could not enter focus mode. Please enable fullscreen permissions.");
+      router.push("/dashboard");
+    }
+  };
+
+  const handleConfirmExit = () => {
+    setIsExitDialogOpen(false);
+    focusModeActive.current = false; // Prevent re-triggering
+    router.push("/dashboard?terminated=true");
+  };
+
+  const handleCancelExit = () => {
+    setIsExitDialogOpen(false);
+    enterFullScreen();
+  };
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -32,28 +56,21 @@ export default function ProblemPage() {
   useEffect(() => {
     if (!user || !problem) return;
 
-    const enterFullScreen = async () => {
-      try {
-        await document.documentElement.requestFullscreen();
-        focusModeActive.current = true;
-        useFocusModeChance(user.teamName);
-      } catch (err) {
-        console.error("Error attempting to enable full-screen mode:", err);
-        // Handle cases where fullscreen is denied or not supported
-        alert("Could not enter focus mode. Please enable fullscreen permissions.");
-        router.push("/dashboard");
-      }
-    };
+    const initialEnterFullScreen = async () => {
+        if (user.teamName) {
+            useFocusModeChance(user.teamName);
+        }
+        await enterFullScreen();
+    }
 
     const handleFullscreenChange = () => {
       // document.fullscreenElement will be null if we exited fullscreen
       if (!document.fullscreenElement && focusModeActive.current) {
-        focusModeActive.current = false; // Prevent re-triggering
-        router.push("/dashboard?terminated=true");
+        setIsExitDialogOpen(true);
       }
     };
-    
-    enterFullScreen();
+
+    initialEnterFullScreen();
     document.addEventListener("fullscreenchange", handleFullscreenChange);
 
     return () => {
@@ -84,6 +101,11 @@ export default function ProblemPage() {
   return (
     <div className="h-screen flex flex-col">
       <Header />
+      <FocusModeExitDialog
+        isOpen={isExitDialogOpen}
+        onConfirm={handleConfirmExit}
+        onCancel={handleCancelExit}
+      />
       <main className="flex-grow flex flex-col">
         <ResizablePanelGroup
           direction="horizontal"
