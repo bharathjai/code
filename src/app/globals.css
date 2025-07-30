@@ -97,10 +97,16 @@ body {
   background: transparent url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 2000"><circle cx="200" cy="300" r="1.5" fill="hsl(210, 40%, 98%)" /><circle cx="500" cy="600" r="1" fill="hsl(210, 40%, 98%)" /><circle cx="900" cy="200" r="1.2" fill="hsl(210, 40%, 98%)" /><circle cx="1200" cy="900" r="1" fill="hsl(210, 40%, 98%)" /><circle cx="1500" cy="400" r="1.5" fill="hsl(210, 40%, 98%)" /><circle cx="1800" cy="1100" r="1" fill="hsl(210, 40%, 98%)" /><circle cx="100" cy="1300" r="1.2" fill="hsl(210, 40%, 98%)" /><circle cx="400" cy="1600" r="1" fill="hsl(210, 40%, 98%)" /><circle cx="1100" cy="1800" r="1.5" fill="hsl(210, 40%, 98%)" /><circle cx="1400" cy="100" r="1" fill="hsl(210, 40%, 98%)" /><circle cx="1900" cy="700" r="1.2" fill="hsl(210, 40%, 98%)" /><circle cx="300" cy="1900" r="1" fill="hsl(210, 40%, 98%)" /></svg>');
   background-size: 1000px 1000px;
   animation: move-stars 120s linear infinite;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
 }
 
 .stars-2 {
   background: transparent url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 2000"><circle cx="150" cy="450" r="1.5" fill="hsl(210, 40%, 98%)" /><circle cx="600" cy="250" r="1" fill="hsl(210, 40%, 98%)" /><circle cx="800" cy="700" r="1.2" fill="hsl(210, 40%, 98%)" /><circle cx="1300" cy="800" r="1" fill="hsl(210, 40%, 98%)" /><circle cx="1600" cy="1200" r="1.5" fill="hsl(210, 40%, 98%)" /><circle cx="1700" cy="1400" r="1" fill="hsl(210, 40%, 98%)" /><circle cx="250" cy="1150" r="1.2" fill="hsl(210, 40%, 98%)" /><circle cx="550" cy="1850" r="1" fill="hsl(210, 40%, 98%)" /><circle cx="1000" cy="1500" r="1.5" fill="hsl(210, 40%, 98%)" /><circle cx="1450" cy="300" r="1" fill="hsl(210, 40%, 98%)" /><circle cx="1950" cy="900" r="1.2" fill="hsl(210, 40%, 98%)" /><circle cx="450" cy="100" r="1" fill="hsl(210, 40%, 98%)" /></svg>');
   background-size: 2000px 2000px;
   animation: move-stars 240s linear infinite;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate-reverse;
 }
