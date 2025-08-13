@@ -3,7 +3,7 @@
 
 import React, { useEffect, useRef } from 'react';
 
-const StarfieldBackground = () => {
+const PlexusBackground = () => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
     useEffect(() => {
@@ -109,4 +109,4 @@ const StarfieldBackground = () => {
     );
 };
 
-export default StarfieldBackground;
+export default PlexusBackground;
