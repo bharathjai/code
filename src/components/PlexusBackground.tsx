@@ -1,8 +1,9 @@
+
 "use client";
 
 import React, { useEffect, useRef } from 'react';
 
-const PlexusBackground = () => {
+const StarfieldBackground = () => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
     useEffect(() => {
@@ -15,81 +16,72 @@ const PlexusBackground = () => {
         let height = canvas.height = window.innerHeight;
         let animationFrameId: number;
 
-        const points: Point[] = [];
-        const numPoints = Math.floor((width * height) / 9000);
+        const stars: Star[] = [];
+        const numStars = Math.floor((width * height) / 2000);
 
-        const mouse = {
-            x: -1000,
-            y: -1000,
-            radius: 150,
-        };
-
-        class Point {
+        class Star {
             x: number;
             y: number;
-            vx: number;
-            vy: number;
-            radius: number;
-
+            z: number;
+            pz: number;
+            
             constructor() {
-                this.x = Math.random() * width;
-                this.y = Math.random() * height;
-                this.vx = (Math.random() - 0.5) * 0.5;
-                this.vy = (Math.random() - 0.5) * 0.5;
-                this.radius = Math.random() * 1.5 + 1;
-            }
-
-            draw() {
-                ctx!.beginPath();
-                ctx!.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                ctx!.fillStyle = '#00FF00';
-                ctx!.fill();
+                this.x = Math.random() * width - width / 2;
+                this.y = Math.random() * height - height / 2;
+                this.z = Math.random() * width;
+                this.pz = this.z;
             }
 
             update() {
-                this.x += this.vx;
-                this.y += this.vy;
+                this.z = this.z - 4; // speed
+                if (this.z < 1) {
+                    this.z = width;
+                    this.x = Math.random() * width - width / 2;
+                    this.y = Math.random() * height - height / 2;
+                    this.pz = this.z;
+                }
+            }
 
-                if (this.x < 0 || this.x > width) this.vx *= -1;
-                if (this.y < 0 || this.y > height) this.vy *= -1;
+            draw() {
+                ctx!.fillStyle = 'hsl(var(--primary-foreground))';
+                ctx!.strokeStyle = 'hsl(var(--primary))';
 
-                this.draw();
+                const sx = (this.x / this.z) * width/2 + width/2;
+                const sy = (this.y / this.z) * height/2 + height/2;
+                
+                const r = Math.max(0.1, (1 - this.z / width) * 2.5);
+                ctx!.beginPath();
+                ctx!.arc(sx, sy, r, 0, Math.PI * 2);
+                ctx!.fill();
+
+                const px = (this.x / this.pz) * width/2 + width/2;
+                const py = (this.y / this.pz) * height/2 + height/2;
+                
+                this.pz = this.z;
+
+                ctx!.beginPath();
+                ctx!.moveTo(px, py);
+                ctx!.lineTo(sx, sy);
+                ctx!.stroke();
             }
         }
 
         const init = () => {
-            points.length = 0;
-            for (let i = 0; i < numPoints; i++) {
-                points.push(new Point());
+            stars.length = 0;
+            for (let i = 0; i < numStars; i++) {
+                stars.push(new Star());
             }
         };
 
-        const connect = () => {
-            let opacityValue = 1;
-            for (let a = 0; a < points.length; a++) {
-                for (let b = a; b < points.length; b++) {
-                    const distance = Math.sqrt(
-                        (points[a].x - points[b].x) * (points[a].x - points[b].x) +
-                        (points[a].y - points[b].y) * (points[a].y - points[b].y)
-                    );
-
-                    if (distance < 100) {
-                        opacityValue = 1 - distance / 100;
-                        ctx!.strokeStyle = `rgba(0, 255, 0, ${opacityValue})`;
-                        ctx!.lineWidth = 1;
-                        ctx!.beginPath();
-                        ctx!.moveTo(points[a].x, points[a].y);
-                        ctx!.lineTo(points[b].x, points[b].y);
-                        ctx!.stroke();
-                    }
-                }
-            }
-        };
-        
         const animate = () => {
-            ctx!.clearRect(0, 0, width, height);
-            points.forEach(point => point.update());
-            connect();
+            ctx!.fillStyle = 'hsl(var(--background))';
+            ctx!.fillRect(0, 0, width, height);
+
+            stars.forEach(star => {
+                star.update();
+                star.draw();
+            });
+            
             animationFrameId = requestAnimationFrame(animate);
         };
 
@@ -99,20 +91,13 @@ const PlexusBackground = () => {
             init();
         };
 
-        const handleMouseMove = (event: MouseEvent) => {
-            mouse.x = event.clientX;
-            mouse.y = event.clientY;
-        }
-
         window.addEventListener('resize', handleResize);
-        window.addEventListener('mousemove', handleMouseMove);
 
         init();
         animate();
 
         return () => {
             window.removeEventListener('resize', handleResize);
-            window.removeEventListener('mousemove', handleMouseMove);
             cancelAnimationFrame(animationFrameId);
         };
     }, []);
@@ -124,4 +109,4 @@ const PlexusBackground = () => {
     );
 };
 
-export default PlexusBackground;
+export default StarfieldBackground;
