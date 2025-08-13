@@ -3,7 +3,7 @@ import './globals.css';
 import { UserProvider } from '@/context/UserContext';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
-import PlexusBackground from '@/components/PlexusBackground';
+import StarfieldBackground from '@/components/StarfieldBackground';
 
 export const metadata: Metadata = {
   title: 'BorderlandCoder',
@@ -24,7 +24,7 @@ export default function RootLayout({
       </head>
       <body className={cn('font-body antialiased min-h-screen bg-background')}>
         <div className="relative h-full w-full">
-            <PlexusBackground />
+            <StarfieldBackground />
             <div className="relative z-10">
                 <UserProvider>
                     {children}

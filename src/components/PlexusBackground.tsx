@@ -1,9 +1,8 @@
-
 "use client";
 
 import React, { useEffect, useRef } from 'react';
 
-const PlexusBackground = () => {
+const StarfieldBackground = () => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
     useEffect(() => {
@@ -17,7 +16,8 @@ const PlexusBackground = () => {
         let animationFrameId: number;
 
         const stars: Star[] = [];
-        const numStars = Math.floor((width * height) / 2000);
+        // Adjust numStars based on screen size for better density
+        const numStars = Math.floor((width * height) / 1500); 
 
         class Star {
             x: number;
@@ -26,43 +26,50 @@ const PlexusBackground = () => {
             pz: number;
             
             constructor() {
-                this.x = Math.random() * width - width / 2;
-                this.y = Math.random() * height - height / 2;
+                this.x = Math.random() * 2 * width - width;
+                this.y = Math.random() * 2 * height - height;
                 this.z = Math.random() * width;
                 this.pz = this.z;
             }
 
             update() {
-                this.z = this.z - 4; // speed
+                this.z = this.z - 2; // speed
                 if (this.z < 1) {
                     this.z = width;
-                    this.x = Math.random() * width - width / 2;
-                    this.y = Math.random() * height - height / 2;
+                    this.x = Math.random() * 2 * width - width;
+                    this.y = Math.random() * 2 * height - height;
                     this.pz = this.z;
                 }
             }
 
             draw() {
-                ctx!.fillStyle = 'hsl(var(--primary-foreground))';
-                ctx!.strokeStyle = 'hsl(var(--primary))';
+                if (!ctx) return;
+                
+                ctx.fillStyle = 'hsl(var(--primary-foreground))';
+                ctx.strokeStyle = 'hsl(var(--primary))';
 
-                const sx = (this.x / this.z) * width/2 + width/2;
-                const sy = (this.y / this.z) * height/2 + height/2;
+                ctx.save();
+                ctx.translate(width / 2, height / 2);
+
+                const sx = (this.x / this.z) * width/2;
+                const sy = (this.y / this.z) * height/2;
                 
                 const r = Math.max(0.1, (1 - this.z / width) * 2.5);
-                ctx!.beginPath();
-                ctx!.arc(sx, sy, r, 0, Math.PI * 2);
-                ctx!.fill();
+                ctx.beginPath();
+                ctx.arc(sx, sy, r, 0, Math.PI * 2);
+                ctx.fill();
 
-                const px = (this.x / this.pz) * width/2 + width/2;
-                const py = (this.y / this.pz) * height/2 + height/2;
+                const px = (this.x / this.pz) * width/2;
+                const py = (this.y / this.pz) * height/2;
                 
                 this.pz = this.z;
 
-                ctx!.beginPath();
-                ctx!.moveTo(px, py);
-                ctx!.lineTo(sx, sy);
-                ctx!.stroke();
+                ctx.beginPath();
+                ctx.moveTo(px, py);
+                ctx.lineTo(sx, sy);
+                ctx.stroke();
+                
+                ctx.restore();
             }
         }
 
@@ -74,8 +81,9 @@ const PlexusBackground = () => {
         };
 
         const animate = () => {
-            ctx!.fillStyle = 'hsl(var(--background))';
-            ctx!.fillRect(0, 0, width, height);
+            if (!ctx) return;
+            ctx.fillStyle = 'hsl(var(--background))';
+            ctx.fillRect(0, 0, width, height);
 
             stars.forEach(star => {
                 star.update();
@@ -109,4 +117,4 @@ const PlexusBackground = () => {
     );
 };
 
-export default PlexusBackground;
+export default StarfieldBackground;
