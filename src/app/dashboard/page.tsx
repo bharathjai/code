@@ -82,7 +82,7 @@ export default function DashboardPage() {
     <div className="min-h-screen flex flex-col">
       {allProblemsSolved && <ConfettiCannon />}
       <Header />
-      <main className="flex-grow container mx-auto p-4 md:p-8 max-w-5xl">
+      <main className="flex-grow container mx-auto p-4 md:p-8">
         {terminated && <FocusModeTerminated />}
         <h1 className="font-headline text-3xl md:text-4xl font-bold mb-4">
           Welcome, {user.username}!
@@ -111,44 +111,46 @@ export default function DashboardPage() {
             </Card>
         )}
 
-        <h2 className="font-headline text-2xl font-bold mt-8 mb-6">Coding Arena</h2>
-         {noChancesLeft && !allProblemsSolved && (
-            <Card className="mb-8 border-destructive bg-destructive/10">
-                <CardHeader className="flex-row items-center gap-4">
-                    <Ban className="w-8 h-8 text-destructive" />
-                    <div>
-                        <CardTitle className="text-destructive">No Attempts Left</CardTitle>
-                        <CardDescription className="text-destructive/80">
-                            Your team has used all of its chances. You can no longer solve problems.
-                        </CardDescription>
-                    </div>
-                </CardHeader>
-            </Card>
-        )}
-        <div className="grid gap-6 md:grid-cols-2">
-          {problems.map((problem) => {
-            const isSolved = solvedProblems.includes(problem.id);
-            const isDisabled = isSolved || noChancesLeft || !contestStarted;
-
-            return (
-                <Card key={problem.id} className={cn("flex flex-col", (isSolved || allProblemsSolved) && "filter blur-sm pointer-events-none")}>
-                <CardHeader>
-                    <CardTitle className="font-headline">{problem.title}</CardTitle>
-
-                    <CardDescription className="line-clamp-2">{problem.statement}</CardDescription>
-                </CardHeader>
-                <CardContent className="flex-grow"></CardContent>
-                <CardFooter>
-                    <Button asChild className="w-full" disabled={isDisabled}>
-                    <Link href={`/problem/${problem.id}`}>
-                        {isSolved ? 'Solved' : 'Start'}
-                        {!isSolved && <ArrowRight className="ml-2 h-4 w-4" />}
-                    </Link>
-                    </Button>
-                </CardFooter>
+        <div className="max-w-4xl mx-auto w-full">
+            <h2 id="coding-arena" className="font-headline text-3xl font-bold mt-16 mb-8 text-center">Coding Arena</h2>
+            {noChancesLeft && !allProblemsSolved && (
+                <Card className="mb-8 border-destructive bg-destructive/10">
+                    <CardHeader className="flex-row items-center gap-4">
+                        <Ban className="w-8 h-8 text-destructive" />
+                        <div>
+                            <CardTitle className="text-destructive">No Attempts Left</CardTitle>
+                            <CardDescription className="text-destructive/80">
+                                Your team has used all of its chances. You can no longer solve problems.
+                            </CardDescription>
+                        </div>
+                    </CardHeader>
                 </Card>
-            )
-        })}
+            )}
+            <div className="grid gap-6 md:grid-cols-2">
+            {problems.map((problem) => {
+                const isSolved = solvedProblems.includes(problem.id);
+                const isDisabled = isSolved || noChancesLeft || !contestStarted;
+
+                return (
+                    <Card key={problem.id} className={cn("flex flex-col", (isSolved || allProblemsSolved) && "filter blur-sm pointer-events-none")}>
+                    <CardHeader>
+                        <CardTitle className="font-headline">{problem.title}</CardTitle>
+
+                        <CardDescription className="line-clamp-2">{problem.statement}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex-grow"></CardContent>
+                    <CardFooter>
+                        <Button asChild className="w-full" disabled={isDisabled}>
+                        <Link href={`/problem/${problem.id}`}>
+                            {isSolved ? 'Solved' : 'Start'}
+                            {!isSolved && <ArrowRight className="ml-2 h-4 w-4" />}
+                        </Link>
+                        </Button>
+                    </CardFooter>
+                    </Card>
+                )
+            })}
+            </div>
         </div>
       </main>
     </div>
