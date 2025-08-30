@@ -16,6 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import FocusModeTerminated from "./FocusModeTerminated";
 import ConfettiCannon from "@/components/ConfettiCannon";
+import RoundsSection from "@/components/RoundsSection";
 
 export default function DashboardPage() {
   const { user, isLoading } = useUser();
@@ -93,6 +94,8 @@ export default function DashboardPage() {
         {user.isAdmin && <AdminPanel onContestStart={handleContestStart} />}
 
         <CountdownTimer />
+
+        <RoundsSection interactive={true} contestStarted={contestStarted} />
         
         {allProblemsSolved && (
             <Card className="mb-8 border-green-500 bg-green-500/10">
@@ -108,7 +111,7 @@ export default function DashboardPage() {
             </Card>
         )}
 
-        <h2 className="font-headline text-2xl font-bold mt-8 mb-6">Problems</h2>
+        <h2 className="font-headline text-2xl font-bold mt-8 mb-6">Coding Arena</h2>
          {noChancesLeft && !allProblemsSolved && (
             <Card className="mb-8 border-destructive bg-destructive/10">
                 <CardHeader className="flex-row items-center gap-4">
@@ -131,6 +134,7 @@ export default function DashboardPage() {
                 <Card key={problem.id} className={cn("flex flex-col", (isSolved || allProblemsSolved) && "filter blur-sm pointer-events-none")}>
                 <CardHeader>
                     <CardTitle className="font-headline">{problem.title}</CardTitle>
+
                     <CardDescription className="line-clamp-2">{problem.statement}</CardDescription>
                 </CardHeader>
                 <CardContent className="flex-grow"></CardContent>
