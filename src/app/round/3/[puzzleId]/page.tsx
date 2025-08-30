@@ -12,7 +12,8 @@ import {
     getRound3TimeLeft,
     addRound3Score,
     markPuzzleAsCompleted,
-    isRound3Finished
+    isRound3Finished,
+    getRound3TotalScore
 } from "@/lib/tree-game-data";
 import { updateLeaderboard } from "@/lib/mock-data";
 import Header from "@/components/Header";
@@ -162,18 +163,27 @@ export default function TreeGameInstancePage() {
 
   }, [challenge, gameState, user, toast, router]);
 
-  const renderNode = (node: TreeNode | undefined) => {
+  const renderNode = (nodeId: string, gridPos: { row: number, col: number }) => {
+    if (!gameState) return null;
+    const node = gameState.nodes[nodeId];
     if (!node) return null;
-
+  
     return (
-      <div className="flex flex-col items-center">
+      <div
+        style={{
+          gridRowStart: gridPos.row,
+          gridColumnStart: gridPos.col,
+          gridColumnEnd: gridPos.col + 2, // Span 2 columns for centering
+        }}
+        className="relative flex justify-center items-center flex-col"
+      >
         <div
           id={node.id}
           onDrop={(e) => handleDrop(e, node.id)}
           onDragOver={handleDragOver}
           onClick={() => handleResetNode(node.id)}
           className={cn(
-            "w-16 h-16 rounded-full flex items-center justify-center text-lg font-bold shadow-md border-2 transition-all",
+            "w-14 h-14 rounded-full flex items-center justify-center text-md font-bold shadow-md border-2 transition-all z-10",
             node.isLocked
               ? "bg-muted text-muted-foreground border-muted-foreground/50"
               : "cursor-pointer",
@@ -197,6 +207,9 @@ export default function TreeGameInstancePage() {
   }
   
   const allNodesPlaced = gameState.options.length === 0;
+  
+  const totalColumns = Math.pow(2, challenge.levels.length -1) * 2;
+
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -222,7 +235,7 @@ export default function TreeGameInstancePage() {
         </AlertDialog>
 
       <main className="flex-grow container mx-auto p-4 md:p-8 flex flex-col items-center">
-        <Card className="w-full max-w-4xl">
+        <Card className="w-full max-w-6xl">
           <CardHeader>
              <div className="flex justify-between items-start">
                 <div>
@@ -244,12 +257,22 @@ export default function TreeGameInstancePage() {
                 <p className="text-muted-foreground">{challenge.instructions}</p>
             </div>
 
-            <div className="relative mb-8 min-h-[350px]">
-              {challenge.levels.map((level, levelIndex) => (
-                <div key={`level-${levelIndex}`} className="mb-10 flex justify-around items-center">
-                  {level.map(nodeId => <div key={nodeId}>{renderNode(gameState.nodes[nodeId])}</div>)}
+            <div className="relative mb-8 overflow-x-auto pb-4">
+                <div 
+                    className="grid gap-y-12"
+                    style={{
+                        gridTemplateColumns: `repeat(${totalColumns}, 1fr)`,
+                    }}
+                >
+                    {challenge.levels.map((level, levelIndex) =>
+                        level.map((nodeId, nodeIndex) => {
+                            const nodesInLevel = level.length;
+                            const spacing = totalColumns / nodesInLevel;
+                            const col = Math.floor(spacing / 2 + nodeIndex * spacing);
+                            return renderNode(nodeId, { row: levelIndex + 1, col });
+                        })
+                    )}
                 </div>
-              ))}
             </div>
 
             <div className="p-4 bg-muted/50 rounded-lg min-h-[100px]">
@@ -260,7 +283,7 @@ export default function TreeGameInstancePage() {
                     key={value}
                     draggable
                     onDragStart={(e) => handleDragStart(e, value)}
-                    className="w-16 h-16 rounded-full flex items-center justify-center text-lg font-bold shadow-md border-2 bg-background border-dashed border-accent cursor-grab active:cursor-grabbing transition-transform hover:scale-110"
+                    className="w-14 h-14 rounded-full flex items-center justify-center text-md font-bold shadow-md border-2 bg-background border-dashed border-accent cursor-grab active:cursor-grabbing transition-transform hover:scale-110"
                   >
                     {value}
                   </div>
@@ -284,3 +307,5 @@ export default function TreeGameInstancePage() {
     </div>
   );
 }
+
+    
