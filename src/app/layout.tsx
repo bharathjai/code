@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import './globals.css';
 import { UserProvider } from '@/context/UserContext';
 import { Toaster } from '@/components/ui/toaster';
@@ -23,21 +22,10 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&family=Source+Code+Pro:wght@400;500;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn('font-body antialiased min-h-screen bg-background')}>
-        <div className="relative h-full w-full">
-            <Image
-                src="https://picsum.photos/1920/1080"
-                alt="Background"
-                fill
-                className="object-cover -z-10 brightness-50"
-                data-ai-hint="deadpool wolverine"
-            />
-            <div className="relative z-10">
-                <UserProvider>
-                    {children}
-                    <Toaster />
-                </UserProvider>
-            </div>
-        </div>
+        <UserProvider>
+            {children}
+            <Toaster />
+        </UserProvider>
       </body>
     </html>
   );
