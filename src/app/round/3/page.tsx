@@ -7,7 +7,7 @@ import { useUser } from "@/context/UserContext";
 import { treeGameData, TreeNode, TreeLevel } from "@/lib/tree-game-data";
 import { updateLeaderboard } from "@/lib/mock-data";
 import Header from "@/components/Header";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Award } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -62,7 +62,7 @@ export default function TreeGamePage() {
     const nodeToReset = nodes[nodeId];
     if (!nodeToReset || nodeToReset.isLocked || nodeToReset.value === null) return;
 
-    const value = nodeToReset.value;
+    const value = nodeToReset.value as number;
     setOptions(prev => [...prev, value]);
     setNodes(prev => ({
         ...prev,
@@ -129,7 +129,7 @@ export default function TreeGamePage() {
     if (levelIndex >= treeGameData.levels.length - 1) return null;
     
     return (
-      <div className="absolute inset-0 flex justify-around items-start -z-10" style={{top: `${levelIndex * 120 + 40}px`}}>
+      <div key={`lines-${levelIndex}`} className="absolute inset-0 flex justify-around items-start -z-10" style={{top: `${levelIndex * 120 + 40}px`}}>
           {level.map(nodeId => {
               const node = nodes[nodeId];
               if (!node || (!node.children[0] && !node.children[1])) return null;
