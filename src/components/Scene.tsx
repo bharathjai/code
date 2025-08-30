@@ -1,11 +1,13 @@
+
 "use client";
 
-import { Suspense, useRef } from 'react';
+import { Suspense, useRef, useState, useEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, useFbx } from '@react-three/drei';
+import { OrbitControls, useFBX } from '@react-three/drei';
+import dynamic from 'next/dynamic';
 
 function Model() {
-  const fbx = useFbx('/model.fbx');
+  const fbx = useFBX('/model.fbx');
   const modelRef = useRef<THREE.Group>(null!);
 
   useFrame(() => {
@@ -17,7 +19,17 @@ function Model() {
   return <primitive object={fbx} ref={modelRef} scale={0.01} />;
 }
 
-export default function Scene() {
+function SceneComponent() {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+  
+  if (!isClient) {
+    return null;
+  }
+
   return (
     <div className="fixed top-0 left-0 w-full h-full z-0">
         <Canvas>
@@ -31,3 +43,11 @@ export default function Scene() {
     </div>
   );
 }
+
+// Even though the dynamic import with ssr:false should handle this,
+// the error persists. We will make the component itself client-side safe.
+const Scene = dynamic(() => Promise.resolve(SceneComponent), {
+    ssr: false,
+});
+
+export default Scene;
