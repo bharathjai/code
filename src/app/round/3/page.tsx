@@ -207,10 +207,10 @@ export default function TreeGamePage() {
 
 
           return (
-            <>
+            <React.Fragment key={parentId}>
               {leftChildId && <div className="absolute h-10 w-px bg-border -rotate-45" style={{ top: parentRect.top - containerRect.top + parentRect.height, left: parentRect.left - containerRect.left + parentRect.width/2 - 20, transformOrigin: 'top right' }} />}
               {rightChildId && <div className="absolute h-10 w-px bg-border rotate-45" style={{ top: parentRect.top - containerRect.top + parentRect.height, left: parentRect.left - containerRect.left + parentRect.width/2 + 20, transformOrigin: 'top left' }} />}
-            </>
+            </React.Fragment>
           );
       });
   }
@@ -261,7 +261,7 @@ export default function TreeGamePage() {
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-grow container mx-auto p-4 md:p-8 flex flex-col items-center">
-        <Card className="w-full max-w-4xl mb-8">
+        <Card className="w-full max-w-4xl">
           <CardHeader>
              <div className="flex justify-between items-start">
                 <div className="text-left">
@@ -317,19 +317,16 @@ export default function TreeGamePage() {
               </div>
             </div>
           </CardContent>
+          <CardFooter className="flex justify-center pt-6">
+            <Button onClick={checkCurrentTree} disabled={!allNodesPlaced} className="bg-green-600 hover:bg-green-700 text-lg font-bold px-8 py-6">
+                {currentChallengeIndex < treeGameChallenges.length - 1 ? 'Next Puzzle' : 'Finish Challenge'}
+                <ArrowRight className="ml-2 h-5 w-5"/>
+            </Button>
+          </CardFooter>
         </Card>
-
-        <div className="flex justify-center">
-          <Button onClick={checkCurrentTree} disabled={!allNodesPlaced} className="bg-green-600 hover:bg-green-700 text-lg font-bold px-8 py-6">
-            {currentChallengeIndex < treeGameChallenges.length - 1 ? 'Next Puzzle' : 'Finish Challenge'}
-            <ArrowRight className="ml-2 h-5 w-5"/>
-          </Button>
-        </div>
       </main>
     </div>
   );
 }
-
-    
 
     
