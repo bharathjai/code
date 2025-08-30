@@ -53,20 +53,26 @@ export default function RoundsSection({ interactive = false, contestStarted = fa
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
         {roundsData.map((round, index) => {
-          const isPlayable = !round.disabled && contestStarted;
-          const CardWrapper = interactive && isPlayable ? Link : 'div';
+          const isPlayable = interactive && !round.disabled && contestStarted;
+          
+          const CardContentWrapper = ({ children }: { children: React.ReactNode }) => {
+            if (isPlayable) {
+              return <Link href={round.href}>{children}</Link>;
+            }
+            return <div>{children}</div>;
+          };
 
           return (
             <Card
                 key={index}
                 className={cn(
                     "bg-card/80 backdrop-blur-sm border-primary/20 rounded-xl overflow-hidden group transition-all duration-300 ease-in-out transform shadow-lg",
-                    interactive && isPlayable && "hover:-translate-y-2 hover:scale-105 hover:shadow-2xl",
-                    interactive && isPlayable && round.glowColor,
-                    (!interactive || !isPlayable) && "opacity-70 cursor-not-allowed"
+                    isPlayable && "hover:-translate-y-2 hover:scale-105 hover:shadow-2xl",
+                    isPlayable && round.glowColor,
+                    !isPlayable && "opacity-70 cursor-not-allowed"
                 )}
             >
-                <CardWrapper href={isPlayable ? round.href : ''}>
+                <CardContentWrapper>
                     <CardHeader className="text-center p-6">
                     <div className="mx-auto bg-primary/10 rounded-full p-4 w-fit mb-4 border-2 border-primary/30 group-hover:border-primary transition-all duration-300">
                         <round.icon className="w-10 h-10 text-primary group-hover:scale-110 transition-transform duration-300" />
@@ -81,14 +87,14 @@ export default function RoundsSection({ interactive = false, contestStarted = fa
                              {contestStarted ? 'Locked' : 'Contest Not Started'}
                         </Button>
                     )}
-                     {interactive && isPlayable && round.title !== "Round 4: DSA Coding Arena 💻" && (
+                     {isPlayable && round.title !== "Round 4: DSA Coding Arena 💻" && (
                         <Button className="mt-4 w-full">Start Challenge</Button>
                     )}
-                     {interactive && isPlayable && round.title === "Round 4: DSA Coding Arena 💻" && (
+                     {isPlayable && round.title === "Round 4: DSA Coding Arena 💻" && (
                         <Button className="mt-4 w-full" variant="outline">View Problems</Button>
                     )}
                     </CardContent>
-                </CardWrapper>
+                </CardContentWrapper>
             </Card>
           )
         })}
