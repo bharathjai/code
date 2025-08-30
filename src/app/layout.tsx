@@ -1,12 +1,9 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import './globals.css';
 import { UserProvider } from '@/context/UserContext';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
-import StarfieldBackground from '@/components/StarfieldBackground';
-import DeadpoolLogo from '@/components/DeadpoolLogo';
-import WolverineClaws from '@/components/WolverineClaws';
-
 
 export const metadata: Metadata = {
   title: 'BorderlandCoder',
@@ -27,9 +24,13 @@ export default function RootLayout({
       </head>
       <body className={cn('font-body antialiased min-h-screen bg-background')}>
         <div className="relative h-full w-full">
-            <StarfieldBackground />
-            <DeadpoolLogo />
-            <WolverineClaws />
+            <Image
+                src="https://picsum.photos/1920/1080"
+                alt="Background"
+                fill
+                className="object-cover -z-10 brightness-50"
+                data-ai-hint="deadpool wolverine"
+            />
             <div className="relative z-10">
                 <UserProvider>
                     {children}

@@ -90,21 +90,10 @@ export default {
             height: '0',
           },
         },
-        'float': {
-          '0%, 100%': { transform: 'translateY(0) rotate(-12deg) scale(1)' },
-          '50%': { transform: 'translateY(-10px) rotate(-12deg) scale(1.05)' },
-        },
-        'slash': {
-            '0%': { transform: 'translateX(100%) translateY(-100%) rotate(45deg)', opacity: '0' },
-            '70%': { transform: 'translateX(0) translateY(0) rotate(12deg)', opacity: '0.15' },
-            '100%': { transform: 'translateX(0) translateY(0) rotate(12deg)', opacity: '0.15' },
-        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
-        'float': 'float 4s ease-in-out infinite',
-        'slash': 'slash 1.5s ease-out forwards',
       },
       fontFamily: {
         code: ['var(--font-code)', ...fontFamily.mono]
