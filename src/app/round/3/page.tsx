@@ -207,10 +207,10 @@ export default function TreeGamePage() {
 
 
           return (
-            <React.Fragment key={`${parentId}-lines`}>
+            <>
               {leftChildId && <div className="absolute h-10 w-px bg-border -rotate-45" style={{ top: parentRect.top - containerRect.top + parentRect.height, left: parentRect.left - containerRect.left + parentRect.width/2 - 20, transformOrigin: 'top right' }} />}
               {rightChildId && <div className="absolute h-10 w-px bg-border rotate-45" style={{ top: parentRect.top - containerRect.top + parentRect.height, left: parentRect.left - containerRect.left + parentRect.width/2 + 20, transformOrigin: 'top left' }} />}
-            </React.Fragment>
+            </>
           );
       });
   }
@@ -273,7 +273,7 @@ export default function TreeGamePage() {
                     <span>{Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}</span>
                 </div>
             </div>
-            <Progress value={((currentChallengeIndex + 1) / treeGameChallenges.length) * 100} className="mt-4" />
+            <Progress value={((currentChallengeIndex) / treeGameChallenges.length) * 100} className="mt-4" />
           </CardHeader>
           <CardContent>
             <div className="bg-muted/50 p-4 rounded-lg mb-6 text-center">
@@ -329,5 +329,7 @@ export default function TreeGamePage() {
     </div>
   );
 }
+
+    
 
     
