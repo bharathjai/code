@@ -19,7 +19,6 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Code, Shield } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import RoundsSection from "@/components/RoundsSection";
 
 const participantFormSchema = z.object({
   username: z.string().min(2, {
@@ -157,8 +156,6 @@ export default function LoginPage() {
                 </TabsContent>
             </Tabs>
         </div>
-
-      <RoundsSection />
 
       <footer className="mt-8 text-sm text-muted-foreground">
         <p>&copy; {new Date().getFullYear()} BorderlandCoder. All rights reserved.</p>

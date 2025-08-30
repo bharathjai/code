@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Trophy } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import RoundsSection from "@/components/RoundsSection";
 
 export default function LeaderboardPage() {
     const { user, isLoading } = useUser();
@@ -51,7 +52,7 @@ export default function LeaderboardPage() {
     return (
         <div className="min-h-screen flex flex-col">
         <Header />
-        <main className="flex-grow container mx-auto p-4 md:p-8 max-w-4xl">
+        <main className="flex-grow container mx-auto p-4 md:p-8 max-w-5xl">
             <div className="flex items-center gap-4 mb-8">
                 <Trophy className="h-10 w-10 text-accent" />
                 <div>
@@ -94,6 +95,9 @@ export default function LeaderboardPage() {
                 </Table>
             </CardContent>
             </Card>
+
+            <RoundsSection />
+
         </main>
         </div>
     );
