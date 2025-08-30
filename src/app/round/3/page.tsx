@@ -200,12 +200,12 @@ export default function TreeGamePage() {
             {/* Tree Visualization */}
             <div className="relative mb-8 min-h-[350px]">
               {treeGameData.levels.map((level, levelIndex) => (
-                <div key={levelIndex}>
+                <div key={`level-${levelIndex}`}>
                   <div 
                     className="flex justify-around items-center" 
                     style={{ marginBottom: '40px' }}
                   >
-                    {level.map(nodeId => renderNode(nodes[nodeId]))}
+                    {level.map(nodeId => <div key={nodeId}>{renderNode(nodes[nodeId])}</div>)}
                   </div>
                    {renderLines(level, levelIndex)}
                 </div>
