@@ -92,11 +92,67 @@ const maxHeapChallenge: TreeGameData = {
     options: [80, 70, 90],
 };
 
+const bstChallenge2: TreeGameData = {
+    type: 'BST',
+    instructions: 'Assemble the numbers into a valid Binary Search Tree.',
+    rootId: "c4-node-1",
+    nodes: {
+        "c4-node-1": { id: "c4-node-1", value: 60, isLocked: true, children: ["c4-node-2", "c4-node-3"] },
+        "c4-node-2": { id: "c4-node-2", value: 30, isLocked: true, children: ["c4-node-4", "c4-node-5"] },
+        "c4-node-3": { id: "c4-node-3", value: null, isLocked: false, children: ["c4-node-6", "c4-node-7"] },
+        "c4-node-4": { id: "c4-node-4", value: null, isLocked: false, children: [null, null] },
+        "c4-node-5": { id: "c4-node-5", value: null, isLocked: false, children: [null, null] },
+        "c4-node-6": { id: "c4-node-6", value: 80, isLocked: true, children: [null, null] },
+        "c4-node-7": { id: "c4-node-7", value: null, isLocked: false, children: [null, "c4-node-8"] },
+        "c4-node-8": { id: "c4-node-8", value: null, isLocked: false, children: [null, null] },
+
+    },
+    levels: [
+        ["c4-node-1"],
+        ["c4-node-2", "c4-node-3"],
+        ["c4-node-4", "c4-node-5", "c4-node-6", "c4-node-7"],
+        ["c4-node-8"]
+    ],
+    solution: {
+        "c4-node-3": 90,
+        "c4-node-4": 20,
+        "c4-node-5": 40,
+        "c4-node-7": 100,
+        "c4-node-8": 110,
+    },
+    options: [110, 40, 20, 100, 90],
+};
+
+const maxHeapChallenge2: TreeGameData = {
+    type: 'MAX_HEAP',
+    instructions: 'Fill the missing nodes to create a valid Max-Heap.',
+    rootId: "c5-node-1",
+    nodes: {
+        "c5-node-1": { id: "c5-node-1", value: 500, isLocked: true, children: ["c5-node-2", "c5-node-3"] },
+        "c5-node-2": { id: "c5-node-2", value: null, isLocked: false, children: ["c5-node-4", "c5-node-5"] },
+        "c5-node-3": { id: "c5-node-3", value: 250, isLocked: true, children: ["c5-node-6", null] },
+        "c5-node-4": { id: "c5-node-4", value: null, isLocked: false, children: [null, null] },
+        "c5-node-5": { id: "c5-node-5", value: null, isLocked: false, children: [null, null] },
+        "c5-node-6": { id: "c5-node-6", value: null, isLocked: false, children: [null, null] },
+    },
+    levels: [
+        ["c5-node-1"],
+        ["c5-node-2", "c5-node-3"],
+        ["c5-node-4", "c5-node-5", "c5-node-6"],
+    ],
+    solution: {
+        "c5-node-2": 400,
+        "c5-node-4": 350,
+        "c5-node-5": 300,
+        "c5-node-6": 200,
+    },
+    options: [300, 200, 400, 350],
+};
 
 export const treeGameChallenges: TreeGameData[] = [
   bstChallenge,
   minHeapChallenge,
   maxHeapChallenge,
+  bstChallenge2,
+  maxHeapChallenge2
 ];
-
-    
