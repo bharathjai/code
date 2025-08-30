@@ -4,12 +4,12 @@
 import { useState, useEffect, DragEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
-import { treeGameChallenges, TreeNode, TreeLevel, TreeGameData } from "@/lib/tree-game-data";
+import { treeGameChallenges, TreeNode, TreeGameData } from "@/lib/tree-game-data";
 import { updateLeaderboard } from "@/lib/mock-data";
 import Header from "@/components/Header";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Award, Clock, ArrowDown, ArrowRight } from "lucide-react";
+import { Award, Clock, ArrowDown, ArrowRight, GitBranch } from "lucide-react";
 import { cn } from "@/lib/utils";
 import ConfettiCannon from "@/components/ConfettiCannon";
 import { useToast } from "@/hooks/use-toast";
@@ -121,7 +121,7 @@ export default function TreeGamePage() {
 
     toast({
         title: `Challenge ${currentChallengeIndex + 1} Complete!`,
-        description: `You scored ${scoreForThisTree}% on this tree.`,
+        description: `You scored ${scoreForThisTree}% on this puzzle.`,
     })
 
     if (currentChallengeIndex < treeGameChallenges.length - 1) {
@@ -183,27 +183,36 @@ export default function TreeGamePage() {
     );
   };
 
-  const renderLines = (level: TreeLevel, levelIndex: number) => {
-    if (levelIndex >= currentChallenge.levels.length - 1) return null;
-    
-    return (
-      <div key={`lines-${levelIndex}`} className="absolute inset-0 flex justify-around items-start -z-10" style={{top: `${levelIndex * 120 + 40}px`}}>
-          {level.map(nodeId => {
-              const node = currentGameState.nodes[nodeId];
-              if (!node || (!node.children[0] && !node.children[1])) return null;
-              
-              const leftChild = node.children[0];
-              const rightChild = node.children[1];
+  const renderLines = (level: string[], levelIndex: number) => {
+      // This is a simplified line rendering logic and might not be perfect for all tree structures.
+      // It assumes a binary tree structure.
+      if (levelIndex >= currentChallenge.levels.length - 1) return null;
+      
+      const parentNodes = currentChallenge.levels[levelIndex];
+      const childNodes = currentChallenge.levels[levelIndex + 1];
 
-              return (
-                  <div key={`${nodeId}-lines`} className="relative w-full h-16 flex justify-center">
-                      {leftChild && <div className="absolute top-full left-1/4 h-12 w-px bg-border -rotate-45 origin-top-left"/>}
-                      {rightChild && <div className="absolute top-full right-1/4 h-12 w-px bg-border rotate-45 origin-top-right"/>}
-                  </div>
-              )
-          })}
-      </div>
-    )
+      return parentNodes.map(parentId => {
+          const parentNode = currentGameState.nodes[parentId];
+          if (!parentNode) return null;
+
+          const leftChildId = parentNode.children[0];
+          const rightChildId = parentNode.children[1];
+          const parentEl = document.getElementById(parentId);
+
+          if (!parentEl) return null;
+
+          const parentRect = parentEl.getBoundingClientRect();
+          const containerRect = parentEl.closest('[data-container="tree-viz"]')?.getBoundingClientRect();
+          if(!containerRect) return null;
+
+
+          return (
+            <React.Fragment key={`${parentId}-lines`}>
+              {leftChildId && <div className="absolute h-10 w-px bg-border -rotate-45" style={{ top: parentRect.top - containerRect.top + parentRect.height, left: parentRect.left - containerRect.left + parentRect.width/2 - 20, transformOrigin: 'top right' }} />}
+              {rightChildId && <div className="absolute h-10 w-px bg-border rotate-45" style={{ top: parentRect.top - containerRect.top + parentRect.height, left: parentRect.left - containerRect.left + parentRect.width/2 + 20, transformOrigin: 'top left' }} />}
+            </React.Fragment>
+          );
+      });
   }
 
   if (isLoading || !user) {
@@ -228,7 +237,7 @@ export default function TreeGamePage() {
                <CardContent className="space-y-6">
                    <div className="text-6xl font-bold text-primary">{finalScore}<span className="text-2xl text-muted-foreground">/100</span></div>
                    <div className="text-sm text-muted-foreground">
-                       Your final average score across {treeGameChallenges.length} trees.
+                       Your final average score across {treeGameChallenges.length} puzzles.
                    </div>
                </CardContent>
                <CardFooter>
@@ -256,8 +265,8 @@ export default function TreeGamePage() {
           <CardHeader>
              <div className="flex justify-between items-start">
                 <div className="text-left">
-                    <CardTitle className="font-headline text-3xl">Round 3: Build the Binary Search Tree</CardTitle>
-                    <CardDescription>Challenge {currentChallengeIndex + 1} of {treeGameChallenges.length}. Drag numbers into the empty nodes to form a valid BST.</CardDescription>
+                    <CardTitle className="font-headline text-3xl">Round 3: Tree Puzzles</CardTitle>
+                    <CardDescription>Puzzle {currentChallengeIndex + 1} of {treeGameChallenges.length}. Drag numbers into the empty nodes to satisfy the condition.</CardDescription>
                 </div>
                  <div className="flex items-center gap-2 text-primary font-semibold font-mono bg-primary/10 px-3 py-1 rounded-md shrink-0">
                     <Clock className="h-5 w-5" />
@@ -267,19 +276,22 @@ export default function TreeGamePage() {
             <Progress value={((currentChallengeIndex + 1) / treeGameChallenges.length) * 100} className="mt-4" />
           </CardHeader>
           <CardContent>
+            <div className="bg-muted/50 p-4 rounded-lg mb-6 text-center">
+                <h3 className="font-bold text-lg text-primary flex items-center justify-center gap-2">
+                    <GitBranch className="h-5 w-5"/>
+                    Current Objective
+                </h3>
+                <p className="text-muted-foreground">{currentChallenge.instructions}</p>
+            </div>
+
             {/* Tree Visualization */}
-            <div className="relative mb-8 min-h-[350px]">
+            <div className="relative mb-8 min-h-[350px]" data-container="tree-viz">
               {currentChallenge.levels.map((level, levelIndex) => (
-                <div key={`level-${levelIndex}`}>
-                  <div 
-                    className="flex justify-around items-center" 
-                    style={{ marginBottom: '40px' }}
-                  >
-                    {level.map(nodeId => <div key={nodeId}>{renderNode(currentGameState.nodes[nodeId])}</div>)}
-                  </div>
-                   {renderLines(level, levelIndex)}
+                <div key={`level-${levelIndex}`} className="mb-10 flex justify-around items-center">
+                  {level.map(nodeId => <div key={nodeId}>{renderNode(currentGameState.nodes[nodeId])}</div>)}
                 </div>
               ))}
+              {/* Note: Line rendering logic might need adjustment for complex non-binary trees */}
             </div>
 
             <div className="p-4 bg-muted/50 rounded-lg min-h-[100px]">
@@ -309,7 +321,7 @@ export default function TreeGamePage() {
 
         <div className="flex justify-center">
           <Button onClick={checkCurrentTree} disabled={!allNodesPlaced} className="bg-green-600 hover:bg-green-700 text-lg font-bold px-8 py-6">
-            {currentChallengeIndex < treeGameChallenges.length - 1 ? 'Next Tree' : 'Finish Challenge'}
+            {currentChallengeIndex < treeGameChallenges.length - 1 ? 'Next Puzzle' : 'Finish Challenge'}
             <ArrowRight className="ml-2 h-5 w-5"/>
           </Button>
         </div>
@@ -317,3 +329,5 @@ export default function TreeGamePage() {
     </div>
   );
 }
+
+    
