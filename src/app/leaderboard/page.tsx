@@ -53,7 +53,7 @@ export default function LeaderboardPage() {
         <Header />
         <main className="flex-grow container mx-auto p-4 md:p-8 max-w-4xl">
             <div className="flex items-center gap-4 mb-8">
-                <Trophy className="h-10 w-10 text-primary" />
+                <Trophy className="h-10 w-10 text-accent" />
                 <div>
                     <h1 className="font-headline text-3xl md:text-4xl font-bold">Leaderboard</h1>
                     <p className="text-muted-foreground">See who is dominating the competition.</p>

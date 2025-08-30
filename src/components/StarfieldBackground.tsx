@@ -24,12 +24,14 @@ const StarfieldBackground = () => {
             y: number;
             z: number;
             pz: number;
+            color: string;
             
             constructor() {
                 this.x = Math.random() * 2 * width - width;
                 this.y = Math.random() * 2 * height - height;
                 this.z = Math.random() * width;
                 this.pz = this.z;
+                this.color = Math.random() > 0.5 ? 'hsl(var(--primary))' : 'hsl(var(--accent))'
             }
 
             update() {
@@ -46,7 +48,7 @@ const StarfieldBackground = () => {
                 if (!ctx) return;
                 
                 ctx.fillStyle = 'hsl(var(--primary-foreground))';
-                ctx.strokeStyle = 'hsl(var(--primary))';
+                ctx.strokeStyle = this.color;
 
                 ctx.save();
                 ctx.translate(width / 2, height / 2);
