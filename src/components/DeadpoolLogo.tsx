@@ -1,6 +1,6 @@
 export default function DeadpoolLogo() {
   return (
-    <div className="fixed bottom-4 left-4 w-40 h-40 opacity-15 transform -rotate-12 pointer-events-none z-0">
+    <div className="fixed bottom-4 left-4 w-40 h-40 opacity-15 transform -rotate-12 pointer-events-none z-0 animate-float">
         <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 200 200"
