@@ -1,9 +1,13 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { UserProvider } from '@/context/UserContext';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
-import Scene from '@/components/Scene';
+import dynamic from 'next/dynamic';
+
+const Scene = dynamic(() => import('@/components/Scene'), { ssr: false });
+
 
 export const metadata: Metadata = {
   title: 'BorderlandCoder',

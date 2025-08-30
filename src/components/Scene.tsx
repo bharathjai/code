@@ -4,7 +4,6 @@
 import { Suspense, useRef, useState, useEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, useFBX } from '@react-three/drei';
-import dynamic from 'next/dynamic';
 
 function Model() {
   const fbx = useFBX('/model.fbx');
@@ -19,7 +18,7 @@ function Model() {
   return <primitive object={fbx} ref={modelRef} scale={0.01} />;
 }
 
-function SceneComponent() {
+export default function Scene() {
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -43,11 +42,3 @@ function SceneComponent() {
     </div>
   );
 }
-
-// Even though the dynamic import with ssr:false should handle this,
-// the error persists. We will make the component itself client-side safe.
-const Scene = dynamic(() => Promise.resolve(SceneComponent), {
-    ssr: false,
-});
-
-export default Scene;
