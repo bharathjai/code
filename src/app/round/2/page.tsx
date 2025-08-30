@@ -9,10 +9,12 @@ import { updateLeaderboard } from "@/lib/mock-data";
 import Header from "@/components/Header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Award, CheckCircle2, XCircle } from "lucide-react";
+import { Award, CheckCircle2, XCircle, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import ConfettiCannon from "@/components/ConfettiCannon";
 import { useToast } from "@/hooks/use-toast";
+
+const ROUND_TIME_LIMIT_SECONDS = 1800; // 30 minutes
 
 export default function DSAGamePage() {
   const { user, isLoading } = useUser();
@@ -27,6 +29,7 @@ export default function DSAGamePage() {
   });
   const [isFinished, setIsFinished] = useState(false);
   const [score, setScore] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(ROUND_TIME_LIMIT_SECONDS);
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -36,6 +39,23 @@ export default function DSAGamePage() {
       setUnclassifiedItems([...gameItems].sort(() => Math.random() - 0.5));
     }
   }, [user, isLoading, router]);
+
+  useEffect(() => {
+    if (isFinished) return;
+
+    const timer = setInterval(() => {
+      setTimeLeft((prevTime) => {
+        if (prevTime <= 1) {
+          clearInterval(timer);
+          finishGame();
+          return 0;
+        }
+        return prevTime - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [isFinished]);
   
   const handleDragStart = (e: DragEvent<HTMLDivElement>, item: GameItem) => {
     e.dataTransfer.setData("text/plain", JSON.stringify(item));
@@ -60,6 +80,7 @@ export default function DSAGamePage() {
   };
 
   const finishGame = () => {
+    if (isFinished) return;
     let correctCount = 0;
     const totalItems = gameItems.length;
 
@@ -129,9 +150,15 @@ export default function DSAGamePage() {
       <Header />
       <main className="flex-grow container mx-auto p-4 md:p-8">
         <Card className="mb-8">
-            <CardHeader>
-                <CardTitle className="font-headline text-2xl">Round 2: Data Structure Sorting</CardTitle>
-                <CardDescription>Drag each item from the list into its correct data structure category.</CardDescription>
+            <CardHeader className="flex-row justify-between items-center">
+                <div>
+                    <CardTitle className="font-headline text-2xl">Round 2: Data Structure Sorting</CardTitle>
+                    <CardDescription>Drag each item from the list into its correct data structure category.</CardDescription>
+                </div>
+                 <div className="flex items-center gap-2 text-primary font-semibold font-mono bg-primary/10 px-3 py-1 rounded-md">
+                    <Clock className="h-5 w-5" />
+                    <span>{Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}</span>
+                </div>
             </CardHeader>
             <CardContent>
                 <div 

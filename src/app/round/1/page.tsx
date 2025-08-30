@@ -16,7 +16,7 @@ import { CheckCircle2, XCircle, Clock, Award } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import ConfettiCannon from "@/components/ConfettiCannon";
 
-const ROUND_TIME_LIMIT_SECONDS = 600; // 10 minutes
+const ROUND_TIME_LIMIT_SECONDS = 1800; // 30 minutes
 
 export default function MCQChallengePage() {
   const { user, isLoading } = useUser();

@@ -9,11 +9,13 @@ import { updateLeaderboard } from "@/lib/mock-data";
 import Header from "@/components/Header";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Award } from "lucide-react";
+import { Award, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import ConfettiCannon from "@/components/ConfettiCannon";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowDown } from "lucide-react";
+
+const ROUND_TIME_LIMIT_SECONDS = 1800; // 30 minutes
 
 export default function TreeGamePage() {
   const { user, isLoading } = useUser();
@@ -24,12 +26,30 @@ export default function TreeGamePage() {
   const [options, setOptions] = useState([...treeGameData.options].sort(() => Math.random() - 0.5));
   const [isFinished, setIsFinished] = useState(false);
   const [score, setScore] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(ROUND_TIME_LIMIT_SECONDS);
 
   useEffect(() => {
     if (!isLoading && !user) {
       router.push("/");
     }
   }, [user, isLoading, router]);
+
+  useEffect(() => {
+    if (isFinished) return;
+
+    const timer = setInterval(() => {
+      setTimeLeft((prevTime) => {
+        if (prevTime <= 1) {
+          clearInterval(timer);
+          finishGame();
+          return 0;
+        }
+        return prevTime - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [isFinished]);
 
   const handleDragStart = (e: DragEvent<HTMLDivElement>, value: number) => {
     e.dataTransfer.setData("text/plain", value.toString());
@@ -71,6 +91,7 @@ export default function TreeGamePage() {
   };
 
   const finishGame = () => {
+    if(isFinished) return;
     let correctCount = 0;
     const totalUnlockableNodes = Object.values(treeGameData.nodes).filter(n => !n.isLocked).length;
 
@@ -193,8 +214,16 @@ export default function TreeGamePage() {
       <main className="flex-grow container mx-auto p-4 md:p-8 flex flex-col items-center">
         <Card className="w-full max-w-4xl mb-8">
           <CardHeader className="text-center">
-            <CardTitle className="font-headline text-3xl">Round 3: Build the Binary Search Tree</CardTitle>
-            <CardDescription>Drag the numbers from the pool below into the correct empty nodes to form a valid BST.</CardDescription>
+             <div className="flex justify-between items-start">
+                <div className="text-left">
+                    <CardTitle className="font-headline text-3xl">Round 3: Build the Binary Search Tree</CardTitle>
+                    <CardDescription>Drag the numbers from the pool below into the correct empty nodes to form a valid BST.</CardDescription>
+                </div>
+                 <div className="flex items-center gap-2 text-primary font-semibold font-mono bg-primary/10 px-3 py-1 rounded-md shrink-0">
+                    <Clock className="h-5 w-5" />
+                    <span>{Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}</span>
+                </div>
+            </div>
           </CardHeader>
           <CardContent>
             {/* Tree Visualization */}
