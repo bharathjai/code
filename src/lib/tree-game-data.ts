@@ -1,5 +1,4 @@
 
-
 export type TreeNode = {
   value: number | null;
   id: string; // Unique ID for each node slot
@@ -10,6 +9,7 @@ export type TreeNode = {
 export type TreeLevel = string[]; // Array of node IDs in that level
 
 export type TreeGameData = {
+  id: string; // Unique ID for the challenge
   type: 'BST' | 'MIN_HEAP' | 'MAX_HEAP';
   instructions: string;
   nodes: Record<string, TreeNode>;
@@ -17,9 +17,19 @@ export type TreeGameData = {
   rootId: string;
   solution: Record<string, number>;
   options: number[];
+  points: number;
 };
 
+// --- Storage Keys ---
+const ROUND_3_COMPLETED_PUZZLES_KEY = "borderland-r3-completed";
+const ROUND_3_START_TIME_KEY = "borderland-r3-startTime";
+const ROUND_3_TOTAL_SCORE_KEY = "borderland-r3-totalScore";
+export const ROUND_3_TIME_LIMIT_SECONDS = 1800; // 30 minutes
+
+// --- Puzzle Definitions ---
+
 const bstChallenge: TreeGameData = {
+    id: 'bst-1',
     type: 'BST',
     instructions: 'Place the numbers to form a valid Binary Search Tree (BST).',
     rootId: "c1-node-1",
@@ -42,11 +52,13 @@ const bstChallenge: TreeGameData = {
         "c1-node-5": 90,
     },
     options: [90, 20, 80, 30],
+    points: 20,
 };
 
 const minHeapChallenge: TreeGameData = {
+    id: 'min-heap-1',
     type: 'MIN_HEAP',
-    instructions: 'Place the numbers to form a valid Min-Heap. The value of each node must be smaller than its children.',
+    instructions: 'The value of each node must be smaller than its children.',
     rootId: "c2-node-1",
     nodes: {
         "c2-node-1": { id: "c2-node-1", value: 10, isLocked: true, children: ["c2-node-2", "c2-node-3"] },
@@ -67,11 +79,13 @@ const minHeapChallenge: TreeGameData = {
         "c2-node-5": 30,
     },
     options: [30, 15, 40, 20],
+    points: 20,
 };
 
 const maxHeapChallenge: TreeGameData = {
+    id: 'max-heap-1',
     type: 'MAX_HEAP',
-    instructions: 'Place the numbers to form a valid Max-Heap. The value of each node must be larger than its children.',
+    instructions: 'The value of each node must be larger than its children.',
     rootId: "c3-node-1",
     nodes: {
         "c3-node-1": { id: "c3-node-1", value: 100, isLocked: true, children: ["c3-node-2", "c3-node-3"] },
@@ -90,9 +104,11 @@ const maxHeapChallenge: TreeGameData = {
         "c3-node-4": 70,
     },
     options: [80, 70, 90],
+    points: 15,
 };
 
 const bstChallenge2: TreeGameData = {
+    id: 'bst-2',
     type: 'BST',
     instructions: 'Assemble the numbers into a valid Binary Search Tree.',
     rootId: "c4-node-1",
@@ -121,9 +137,11 @@ const bstChallenge2: TreeGameData = {
         "c4-node-8": 110,
     },
     options: [110, 40, 20, 100, 90],
+    points: 25,
 };
 
 const maxHeapChallenge2: TreeGameData = {
+    id: 'max-heap-2',
     type: 'MAX_HEAP',
     instructions: 'Fill the missing nodes to create a valid Max-Heap.',
     rootId: "c5-node-1",
@@ -147,6 +165,7 @@ const maxHeapChallenge2: TreeGameData = {
         "c5-node-6": 200,
     },
     options: [300, 200, 400, 350],
+    points: 20,
 };
 
 export const treeGameChallenges: TreeGameData[] = [
@@ -156,3 +175,75 @@ export const treeGameChallenges: TreeGameData[] = [
   bstChallenge2,
   maxHeapChallenge2
 ];
+
+
+// --- Helper Functions for State Management ---
+
+type CompletedPuzzles = {
+    [teamName: string]: string[]; // array of completed puzzle IDs
+};
+
+function getTeamKey(teamName: string, key: string) {
+    return `${key}-${teamName}`;
+}
+
+// --- Puzzle Completion ---
+
+export function getCompletedPuzzles(teamName: string): string[] {
+    if (typeof window === 'undefined') return [];
+    const stored = sessionStorage.getItem(getTeamKey(teamName, ROUND_3_COMPLETED_PUZZLES_KEY));
+    return stored ? JSON.parse(stored) : [];
+}
+
+export function markPuzzleAsCompleted(teamName: string, puzzleId: string) {
+    if (typeof window === 'undefined') return;
+    const completed = getCompletedPuzzles(teamName);
+    if (!completed.includes(puzzleId)) {
+        completed.push(puzzleId);
+        sessionStorage.setItem(getTeamKey(teamName, ROUND_3_COMPLETED_PUZZLES_KEY), JSON.stringify(completed));
+    }
+}
+
+export function isRound3Finished(teamName: string): boolean {
+    const completed = getCompletedPuzzles(teamName);
+    return completed.length >= treeGameChallenges.length;
+}
+
+
+// --- Timer Management ---
+
+export function startRound3Timer(teamName: string) {
+    if (typeof window === 'undefined') return;
+    const key = getTeamKey(teamName, ROUND_3_START_TIME_KEY);
+    if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, Date.now().toString());
+    }
+}
+
+export function getRound3TimeLeft(teamName: string): number {
+    if (typeof window === 'undefined') return ROUND_3_TIME_LIMIT_SECONDS;
+    const key = getTeamKey(teamName, ROUND_3_START_TIME_KEY);
+    const startTime = sessionStorage.getItem(key);
+
+    if (!startTime) {
+        return ROUND_3_TIME_LIMIT_SECONDS;
+    }
+    const elapsed = (Date.now() - parseInt(startTime, 10)) / 1000;
+    return Math.max(0, ROUND_3_TIME_LIMIT_SECONDS - elapsed);
+}
+
+// --- Score Management ---
+
+export function getRound3TotalScore(teamName: string): number {
+    if (typeof window === 'undefined') return 0;
+    const key = getTeamKey(teamName, ROUND_3_TOTAL_SCORE_KEY);
+    const score = sessionStorage.getItem(key);
+    return score ? parseInt(score, 10) : 0;
+}
+
+export function addRound3Score(teamName: string, points: number) {
+    if (typeof window === 'undefined') return;
+    const currentScore = getRound3TotalScore(teamName);
+    const newScore = currentScore + points;
+    sessionStorage.setItem(getTeamKey(teamName, ROUND_3_TOTAL_SCORE_KEY), newScore.toString());
+}
