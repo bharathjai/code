@@ -18,8 +18,8 @@ const roundsData = [
     description: "A fun, interactive game designed around Data Structures & Algorithms.",
     icon: Gamepad2,
     glowColor: "hover:shadow-yellow-400/50",
-    href: "#",
-    disabled: true,
+    href: "/round/2",
+    disabled: false,
   },
   {
     title: "Round 3: Connect the Trees 🌳",
