@@ -29,7 +29,7 @@ export default function RootLayout({
               alt="Hero Background"
               fill
               className="object-cover -z-10"
-              data-ai-hint="abstract texture"
+              data-ai-hint="deadpool wolverine"
             />
             <div className="absolute inset-0 bg-black/60 -z-10" />
             <div className="relative z-10">
