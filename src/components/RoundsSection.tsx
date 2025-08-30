@@ -26,8 +26,8 @@ const roundsData = [
     description: "Players must connect tree nodes correctly based on the given problem statement.",
     icon: GitFork,
     glowColor: "hover:shadow-red-500/50",
-    href: "#",
-    disabled: true,
+    href: "/round/3",
+    disabled: false,
   },
   {
     title: "Round 4: DSA Coding Arena 💻",
