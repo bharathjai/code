@@ -4,16 +4,17 @@
 import { useState, useEffect, DragEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
-import { treeGameData, TreeNode, TreeLevel } from "@/lib/tree-game-data";
+import { treeGameChallenges, TreeNode, TreeLevel, TreeGameData } from "@/lib/tree-game-data";
 import { updateLeaderboard } from "@/lib/mock-data";
 import Header from "@/components/Header";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Award, Clock } from "lucide-react";
+import { Award, Clock, ArrowDown, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import ConfettiCannon from "@/components/ConfettiCannon";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowDown } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+
 
 const ROUND_TIME_LIMIT_SECONDS = 1800; // 30 minutes
 
@@ -22,15 +23,22 @@ export default function TreeGamePage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const [nodes, setNodes] = useState(treeGameData.nodes);
-  const [options, setOptions] = useState([...treeGameData.options].sort(() => Math.random() - 0.5));
+  const [currentChallengeIndex, setCurrentChallengeIndex] = useState(0);
+  const [currentGameState, setCurrentGameState] = useState<{nodes: Record<string, TreeNode>, options: number[]}>({nodes: {}, options: []});
+  const [totalScore, setTotalScore] = useState(0);
+
   const [isFinished, setIsFinished] = useState(false);
-  const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(ROUND_TIME_LIMIT_SECONDS);
 
   useEffect(() => {
     if (!isLoading && !user) {
       router.push("/");
+    } else if (treeGameChallenges.length > 0) {
+        const initialChallenge = treeGameChallenges[0];
+        setCurrentGameState({
+            nodes: JSON.parse(JSON.stringify(initialChallenge.nodes)), // Deep copy
+            options: [...initialChallenge.options].sort(() => Math.random() - 0.5)
+        });
     }
   }, [user, isLoading, router]);
 
@@ -51,6 +59,8 @@ export default function TreeGamePage() {
     return () => clearInterval(timer);
   }, [isFinished]);
 
+  const currentChallenge = treeGameChallenges[currentChallengeIndex];
+
   const handleDragStart = (e: DragEvent<HTMLDivElement>, value: number) => {
     e.dataTransfer.setData("text/plain", value.toString());
   };
@@ -58,20 +68,22 @@ export default function TreeGamePage() {
   const handleDrop = (e: DragEvent<HTMLDivElement>, nodeId: string) => {
     e.preventDefault();
     const droppedValue = parseInt(e.dataTransfer.getData("text/plain"), 10);
-    const targetNode = nodes[nodeId];
+    const targetNode = currentGameState.nodes[nodeId];
 
     if (targetNode.isLocked || targetNode.value !== null) return;
     
-    // Check if the value is already used
-    const isUsed = Object.values(nodes).some(n => n.value === droppedValue);
+    const isUsed = Object.values(currentGameState.nodes).some(n => n.value === droppedValue);
     if(isUsed) return;
 
 
-    setNodes(prev => ({
+    setCurrentGameState(prev => ({
         ...prev,
-        [nodeId]: { ...prev[nodeId], value: droppedValue }
+        nodes: {
+            ...prev.nodes,
+            [nodeId]: { ...prev.nodes[nodeId], value: droppedValue }
+        },
+        options: prev.options.filter(opt => opt !== droppedValue)
     }));
-    setOptions(prev => prev.filter(opt => opt !== droppedValue));
   };
 
   const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
@@ -79,39 +91,64 @@ export default function TreeGamePage() {
   };
 
   const handleResetNode = (nodeId: string) => {
-    const nodeToReset = nodes[nodeId];
+    const nodeToReset = currentGameState.nodes[nodeId];
     if (!nodeToReset || nodeToReset.isLocked || nodeToReset.value === null) return;
 
     const value = nodeToReset.value as number;
-    setOptions(prev => [...prev, value]);
-    setNodes(prev => ({
+    setCurrentGameState(prev => ({
         ...prev,
-        [nodeId]: { ...prev[nodeId], value: null }
+        options: [...prev.options, value],
+        nodes: {
+            ...prev.nodes,
+            [nodeId]: { ...prev.nodes[nodeId], value: null }
+        }
     }));
   };
 
-  const finishGame = () => {
-    if(isFinished) return;
+  const checkCurrentTree = () => {
     let correctCount = 0;
-    const totalUnlockableNodes = Object.values(treeGameData.nodes).filter(n => !n.isLocked).length;
+    const solution = currentChallenge.solution;
+    const unlockableNodes = Object.keys(solution).length;
 
-    Object.keys(treeGameData.solution).forEach(nodeId => {
-      if (nodes[nodeId].value === treeGameData.solution[nodeId]) {
+    Object.keys(solution).forEach(nodeId => {
+      if (currentGameState.nodes[nodeId].value === solution[nodeId]) {
         correctCount++;
       }
     });
 
-    const finalScore = Math.round((correctCount / totalUnlockableNodes) * 100);
-    setScore(finalScore);
+    const scoreForThisTree = Math.round((correctCount / unlockableNodes) * 100);
+    setTotalScore(prev => prev + scoreForThisTree);
+
+    toast({
+        title: `Challenge ${currentChallengeIndex + 1} Complete!`,
+        description: `You scored ${scoreForThisTree}% on this tree.`,
+    })
+
+    if (currentChallengeIndex < treeGameChallenges.length - 1) {
+      setCurrentChallengeIndex(prev => prev + 1);
+      const nextChallenge = treeGameChallenges[currentChallengeIndex + 1];
+      setCurrentGameState({
+          nodes: JSON.parse(JSON.stringify(nextChallenge.nodes)), // Deep copy
+          options: [...nextChallenge.options].sort(() => Math.random() - 0.5)
+      });
+    } else {
+      finishGame(scoreForThisTree); // Pass the final tree's score to be included
+    }
+  };
+
+  const finishGame = (lastTreeScore?: number) => {
+    if(isFinished) return;
     setIsFinished(true);
 
+    const finalAverageScore = Math.round((totalScore + (lastTreeScore || 0)) / treeGameChallenges.length);
+
     if (user?.teamName) {
-      const pointsAwarded = Math.round(finalScore * 0.6); // 60 points for a perfect score
+      const pointsAwarded = Math.round(finalAverageScore * 0.6); // 60 points for a perfect score average
       updateLeaderboard(user.teamName, pointsAwarded);
 
       toast({
         title: "Tree Challenge Complete!",
-        description: `You scored ${finalScore}%. ${pointsAwarded} points awarded to your team.`,
+        description: `Your average score was ${finalAverageScore}%. ${pointsAwarded} points awarded.`,
         className: "bg-primary text-primary-foreground",
       });
     }
@@ -147,21 +184,19 @@ export default function TreeGamePage() {
   };
 
   const renderLines = (level: TreeLevel, levelIndex: number) => {
-    if (levelIndex >= treeGameData.levels.length - 1) return null;
+    if (levelIndex >= currentChallenge.levels.length - 1) return null;
     
     return (
       <div key={`lines-${levelIndex}`} className="absolute inset-0 flex justify-around items-start -z-10" style={{top: `${levelIndex * 120 + 40}px`}}>
           {level.map(nodeId => {
-              const node = nodes[nodeId];
+              const node = currentGameState.nodes[nodeId];
               if (!node || (!node.children[0] && !node.children[1])) return null;
               
               const leftChild = node.children[0];
               const rightChild = node.children[1];
-              const numChildren = (leftChild ? 1 : 0) + (rightChild ? 1 : 0);
 
               return (
                   <div key={`${nodeId}-lines`} className="relative w-full h-16 flex justify-center">
-                       {/* This is a simplified representation. A real SVG implementation would be more accurate. */}
                       {leftChild && <div className="absolute top-full left-1/4 h-12 w-px bg-border -rotate-45 origin-top-left"/>}
                       {rightChild && <div className="absolute top-full right-1/4 h-12 w-px bg-border rotate-45 origin-top-right"/>}
                   </div>
@@ -176,9 +211,10 @@ export default function TreeGamePage() {
   }
 
   if (isFinished) {
+    const finalScore = Math.round(totalScore / treeGameChallenges.length);
     return (
      <div className="min-h-screen flex flex-col">
-       {score === 100 && <ConfettiCannon />}
+       {finalScore === 100 && <ConfettiCannon />}
        <Header />
        <main className="flex-grow flex items-center justify-center p-4">
            <Card className="w-full max-w-2xl text-center">
@@ -190,9 +226,9 @@ export default function TreeGamePage() {
                    <CardDescription>Here are your results for the Tree Building Challenge.</CardDescription>
                </CardHeader>
                <CardContent className="space-y-6">
-                   <div className="text-6xl font-bold text-primary">{score}<span className="text-2xl text-muted-foreground">/100</span></div>
+                   <div className="text-6xl font-bold text-primary">{finalScore}<span className="text-2xl text-muted-foreground">/100</span></div>
                    <div className="text-sm text-muted-foreground">
-                       You correctly placed {Math.round(score/100 * Object.keys(treeGameData.solution).length)} out of {Object.keys(treeGameData.solution).length} nodes.
+                       Your final average score across {treeGameChallenges.length} trees.
                    </div>
                </CardContent>
                <CardFooter>
@@ -204,37 +240,42 @@ export default function TreeGamePage() {
        </main>
      </div>
    )
- }
+  }
   
-  const allNodesPlaced = options.length === 0;
+  if (!currentChallenge || !currentGameState.nodes) {
+    return <div>Loading challenge...</div>
+  }
+  
+  const allNodesPlaced = currentGameState.options.length === 0;
 
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-grow container mx-auto p-4 md:p-8 flex flex-col items-center">
         <Card className="w-full max-w-4xl mb-8">
-          <CardHeader className="text-center">
+          <CardHeader>
              <div className="flex justify-between items-start">
                 <div className="text-left">
                     <CardTitle className="font-headline text-3xl">Round 3: Build the Binary Search Tree</CardTitle>
-                    <CardDescription>Drag the numbers from the pool below into the correct empty nodes to form a valid BST.</CardDescription>
+                    <CardDescription>Challenge {currentChallengeIndex + 1} of {treeGameChallenges.length}. Drag numbers into the empty nodes to form a valid BST.</CardDescription>
                 </div>
                  <div className="flex items-center gap-2 text-primary font-semibold font-mono bg-primary/10 px-3 py-1 rounded-md shrink-0">
                     <Clock className="h-5 w-5" />
                     <span>{Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}</span>
                 </div>
             </div>
+            <Progress value={((currentChallengeIndex + 1) / treeGameChallenges.length) * 100} className="mt-4" />
           </CardHeader>
           <CardContent>
             {/* Tree Visualization */}
             <div className="relative mb-8 min-h-[350px]">
-              {treeGameData.levels.map((level, levelIndex) => (
+              {currentChallenge.levels.map((level, levelIndex) => (
                 <div key={`level-${levelIndex}`}>
                   <div 
                     className="flex justify-around items-center" 
                     style={{ marginBottom: '40px' }}
                   >
-                    {level.map(nodeId => <div key={nodeId}>{renderNode(nodes[nodeId])}</div>)}
+                    {level.map(nodeId => <div key={nodeId}>{renderNode(currentGameState.nodes[nodeId])}</div>)}
                   </div>
                    {renderLines(level, levelIndex)}
                 </div>
@@ -244,7 +285,7 @@ export default function TreeGamePage() {
             <div className="p-4 bg-muted/50 rounded-lg min-h-[100px]">
               <h3 className="font-semibold mb-4 text-center text-muted-foreground">Available Numbers</h3>
               <div className="flex flex-wrap gap-4 justify-center">
-                {options.map(value => (
+                {currentGameState.options.map(value => (
                   <div
                     key={value}
                     draggable
@@ -254,10 +295,10 @@ export default function TreeGamePage() {
                     {value}
                   </div>
                 ))}
-                {options.length === 0 && (
+                {currentGameState.options.length === 0 && (
                     <div className="text-center text-muted-foreground flex flex-col items-center gap-2">
                         <p>All numbers have been placed!</p>
-                        <p className="text-sm">Click the button below to check your answer.</p>
+                        <p className="text-sm">Click the button below to check your answer and proceed.</p>
                         <ArrowDown className="animate-bounce h-5 w-5 mt-2" />
                     </div>
                 )}
@@ -267,8 +308,9 @@ export default function TreeGamePage() {
         </Card>
 
         <div className="flex justify-center">
-          <Button onClick={finishGame} disabled={!allNodesPlaced} className="bg-green-600 hover:bg-green-700 text-lg font-bold px-8 py-6">
-            Check My Tree!
+          <Button onClick={checkCurrentTree} disabled={!allNodesPlaced} className="bg-green-600 hover:bg-green-700 text-lg font-bold px-8 py-6">
+            {currentChallengeIndex < treeGameChallenges.length - 1 ? 'Next Tree' : 'Finish Challenge'}
+            <ArrowRight className="ml-2 h-5 w-5"/>
           </Button>
         </div>
       </main>
