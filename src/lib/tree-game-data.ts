@@ -35,23 +35,24 @@ const bstChallenge: TreeGameData = {
     rootId: "c1-node-1",
     nodes: {
         "c1-node-1": { id: "c1-node-1", value: 50, isLocked: true, children: ["c1-node-2", "c1-node-3"] },
-        "c1-node-2": { id: "c1-node-2", value: null, isLocked: false, children: ["c1-node-4", null] },
-        "c1-node-3": { id: "c1-node-3", value: null, isLocked: false, children: [null, "c1-node-5"] },
+        "c1-node-2": { id: "c1-node-2", value: null, isLocked: false, children: ["c1-node-4", "c1-node-6"] },
+        "c1-node-3": { id: "c1-node-3", value: 80, isLocked: true, children: [null, "c1-node-5"] },
         "c1-node-4": { id: "c1-node-4", value: null, isLocked: false, children: [null, null] },
         "c1-node-5": { id: "c1-node-5", value: null, isLocked: false, children: [null, null] },
+        "c1-node-6": { id: "c1-node-6", value: null, isLocked: false, children: [null, null] },
     },
     levels: [
         ["c1-node-1"],
         ["c1-node-2", "c1-node-3"],
-        ["c1-node-4", "c1-node-5"],
+        ["c1-node-4", "c1-node-6", "c1-node-5"],
     ],
     solution: {
         "c1-node-2": 30,
-        "c1-node-3": 80,
         "c1-node-4": 20,
         "c1-node-5": 90,
+        "c1-node-6": 40,
     },
-    options: [90, 20, 80, 30],
+    options: [90, 20, 40, 30],
     points: 20,
 };
 
@@ -60,25 +61,26 @@ const minHeapChallenge: TreeGameData = {
     type: 'MIN_HEAP',
     instructions: 'The value of each node must be smaller than its children.',
     rootId: "c2-node-1",
-    nodes: {
+     nodes: {
         "c2-node-1": { id: "c2-node-1", value: 10, isLocked: true, children: ["c2-node-2", "c2-node-3"] },
-        "c2-node-2": { id: "c2-node-2", value: null, isLocked: false, children: ["c2-node-4", "c2-node-5"] },
-        "c2-node-3": { id: "c2-node-3", value: null, isLocked: false, children: [null, null] },
+        "c2-node-2": { id: "c2-node-2", value: 20, isLocked: true, children: ["c2-node-4", "c2-node-5"] },
+        "c2-node-3": { id: "c2-node-3", value: null, isLocked: false, children: ["c2-node-6", null] },
         "c2-node-4": { id: "c2-node-4", value: null, isLocked: false, children: [null, null] },
         "c2-node-5": { id: "c2-node-5", value: null, isLocked: false, children: [null, null] },
+        "c2-node-6": { id: "c2-node-6", value: null, isLocked: false, children: [null, null] },
     },
     levels: [
         ["c2-node-1"],
         ["c2-node-2", "c2-node-3"],
-        ["c2-node-4", "c2-node-5"],
+        ["c2-node-4", "c2-node-5", "c2-node-6"],
     ],
     solution: {
-        "c2-node-2": 20,
         "c2-node-3": 15,
         "c2-node-4": 40,
         "c2-node-5": 30,
+        "c2-node-6": 25,
     },
-    options: [30, 15, 40, 20],
+    options: [30, 15, 40, 25],
     points: 20,
 };
 
@@ -89,21 +91,24 @@ const maxHeapChallenge: TreeGameData = {
     rootId: "c3-node-1",
     nodes: {
         "c3-node-1": { id: "c3-node-1", value: 100, isLocked: true, children: ["c3-node-2", "c3-node-3"] },
-        "c3-node-2": { id: "c3-node-2", value: null, isLocked: false, children: ["c3-node-4", null] },
-        "c3-node-3": { id: "c3-node-3", value: null, isLocked: false, children: [null, null] },
+        "c3-node-2": { id: "c3-node-2", value: null, isLocked: false, children: ["c3-node-4", "c3-node-5"] },
+        "c3-node-3": { id: "c3-node-3", value: null, isLocked: false, children: [null, "c3-node-6"] },
         "c3-node-4": { id: "c3-node-4", value: null, isLocked: false, children: [null, null] },
+        "c3-node-5": { id: "c3-node-5", value: null, isLocked: false, children: [null, null] },
+        "c3-node-6": { id: "c3-node-6", value: 85, isLocked: true, children: [null, null] },
     },
     levels: [
         ["c3-node-1"],
         ["c3-node-2", "c3-node-3"],
-        ["c3-node-4"],
+        ["c3-node-4", "c3-node-5", "c3-node-6"],
     ],
     solution: {
-        "c3-node-2": 90,
-        "c3-node-3": 80,
+        "c3-node-2": 95,
+        "c3-node-3": 90,
         "c3-node-4": 70,
+        "c3-node-5": 60,
     },
-    options: [80, 70, 90],
+    options: [90, 70, 60, 95],
     points: 15,
 };
 
@@ -117,17 +122,19 @@ const bstChallenge2: TreeGameData = {
         "c4-node-2": { id: "c4-node-2", value: 30, isLocked: true, children: ["c4-node-4", "c4-node-5"] },
         "c4-node-3": { id: "c4-node-3", value: null, isLocked: false, children: ["c4-node-6", "c4-node-7"] },
         "c4-node-4": { id: "c4-node-4", value: null, isLocked: false, children: [null, null] },
-        "c4-node-5": { id: "c4-node-5", value: null, isLocked: false, children: [null, null] },
-        "c4-node-6": { id: "c4-node-6", value: 80, isLocked: true, children: [null, null] },
+        "c4-node-5": { id: "c4-node-5", value: null, isLocked: false, children: [null, "c4-node-9"] },
+        "c4-node-6": { id: "c4-node-6", value: 80, isLocked: true, children: ["c4-node-10", null] },
         "c4-node-7": { id: "c4-node-7", value: null, isLocked: false, children: [null, "c4-node-8"] },
         "c4-node-8": { id: "c4-node-8", value: null, isLocked: false, children: [null, null] },
+        "c4-node-9": { id: "c4-node-9", value: 55, isLocked: true, children: [null, null] },
+        "c4-node-10": { id: "c4-node-10", value: null, isLocked: false, children: [null, null] },
 
     },
     levels: [
         ["c4-node-1"],
         ["c4-node-2", "c4-node-3"],
         ["c4-node-4", "c4-node-5", "c4-node-6", "c4-node-7"],
-        ["c4-node-8"]
+        ["c4-node-9", "c4-node-10", "c4-node-8"]
     ],
     solution: {
         "c4-node-3": 90,
@@ -135,8 +142,9 @@ const bstChallenge2: TreeGameData = {
         "c4-node-5": 40,
         "c4-node-7": 100,
         "c4-node-8": 110,
+        "c4-node-10": 70,
     },
-    options: [110, 40, 20, 100, 90],
+    options: [110, 40, 20, 100, 90, 70],
     points: 25,
 };
 
@@ -148,23 +156,24 @@ const maxHeapChallenge2: TreeGameData = {
     nodes: {
         "c5-node-1": { id: "c5-node-1", value: 500, isLocked: true, children: ["c5-node-2", "c5-node-3"] },
         "c5-node-2": { id: "c5-node-2", value: null, isLocked: false, children: ["c5-node-4", "c5-node-5"] },
-        "c5-node-3": { id: "c5-node-3", value: 250, isLocked: true, children: ["c5-node-6", null] },
+        "c5-node-3": { id: "c5-node-3", value: 250, isLocked: true, children: ["c5-node-6", "c5-node-7"] },
         "c5-node-4": { id: "c5-node-4", value: null, isLocked: false, children: [null, null] },
-        "c5-node-5": { id: "c5-node-5", value: null, isLocked: false, children: [null, null] },
+        "c5-node-5": { id: "c5-node-5", value: 300, isLocked: true, children: [null, null] },
         "c5-node-6": { id: "c5-node-6", value: null, isLocked: false, children: [null, null] },
+        "c5-node-7": { id: "c5-node-7", value: null, isLocked: false, children: [null, null] },
     },
     levels: [
         ["c5-node-1"],
         ["c5-node-2", "c5-node-3"],
-        ["c5-node-4", "c5-node-5", "c5-node-6"],
+        ["c5-node-4", "c5-node-5", "c5-node-6", "c5-node-7"],
     ],
     solution: {
         "c5-node-2": 400,
         "c5-node-4": 350,
-        "c5-node-5": 300,
         "c5-node-6": 200,
+        "c5-node-7": 150,
     },
-    options: [300, 200, 400, 350],
+    options: [200, 400, 350, 150],
     points: 20,
 };
 
