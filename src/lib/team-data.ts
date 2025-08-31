@@ -1,9 +1,15 @@
 
+
 const TEAMS_DATA_KEY = "borderland-teams";
 const MAX_TEAM_MEMBERS = 3;
 
+type Team = {
+    members: string[]; // Array of usernames
+    passwordHash: string;
+}
+
 type TeamData = {
-  [teamName: string]: string[]; // Array of usernames
+  [teamName: string]: Team; 
 };
 
 function getTeams(): TeamData {
@@ -23,25 +29,58 @@ function saveTeams(teams: TeamData) {
   localStorage.setItem(TEAMS_DATA_KEY, JSON.stringify(teams));
 }
 
-export function addUserToTeam(teamName: string, username: string) {
+// A simple hashing function for demonstration. 
+// In a real app, use a proper library like bcrypt.
+function hashPassword(password: string): string {
+    let hash = 0;
+    for (let i = 0; i < password.length; i++) {
+        const char = password.charCodeAt(i);
+        hash = ((hash << 5) - hash) + char;
+        hash = hash & hash; // Convert to 32bit integer
+    }
+    return hash.toString();
+}
+
+export function addUserToTeam(teamName: string, username: string, password?: string) {
   const teams = getTeams();
   if (!teams[teamName]) {
-    teams[teamName] = [];
+    if (!password) throw new Error("A password is required to create a new team.");
+    teams[teamName] = {
+        members: [],
+        passwordHash: hashPassword(password)
+    };
   }
-  if (!teams[teamName].includes(username)) {
-    teams[teamName].push(username);
+
+  if (!teams[teamName].members.includes(username)) {
+    teams[teamName].members.push(username);
   }
   saveTeams(teams);
 }
 
 export function isTeamFull(teamName: string, username: string): boolean {
   const teams = getTeams();
-  const members = teams[teamName] || [];
+  const team = teams[teamName];
+  if (!team) return false; // Not full if it doesn't exist yet
   
   // If the user is already a member, they can log in again.
-  if (members.includes(username)) {
+  if (team.members.includes(username)) {
       return false;
   }
 
-  return members.length >= MAX_TEAM_MEMBERS;
+  return team.members.length >= MAX_TEAM_MEMBERS;
+}
+
+export function validateTeamPassword(teamName: string, password: string): boolean {
+    const teams = getTeams();
+    const team = teams[teamName];
+    // If the team doesn't exist yet, any password is valid for creation
+    if (!team) {
+        return true;
+    }
+    return team.passwordHash === hashPassword(password);
+}
+
+export function getTeamMembers(teamName: string): string[] {
+    const teams = getTeams();
+    return teams[teamName]?.members || [];
 }

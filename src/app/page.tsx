@@ -18,9 +18,9 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Code, Shield } from "lucide-react";
+import { Code, Shield, Users } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { addUserToTeam, isTeamFull } from "@/lib/team-data";
+import { addUserToTeam, isTeamFull, validateTeamPassword } from "@/lib/team-data";
 
 const participantFormSchema = z.object({
   username: z.string().min(2, {
@@ -29,6 +29,9 @@ const participantFormSchema = z.object({
   teamName: z.string().min(2, {
     message: "Team name must be at least 2 characters.",
   }),
+  password: z.string().min(4, {
+      message: "Password must be at least 4 characters."
+  })
 });
 
 const adminFormSchema = z.object({
@@ -46,6 +49,7 @@ export default function LoginPage() {
     defaultValues: {
       username: "",
       teamName: "",
+      password: "",
     },
   });
 
@@ -65,7 +69,15 @@ export default function LoginPage() {
       return;
     }
 
-    addUserToTeam(values.teamName, values.username);
+    if (!validateTeamPassword(values.teamName, values.password)) {
+        participantForm.setError("password", {
+            type: "manual",
+            message: "Incorrect password for this team. If creating a new team, this will be the password."
+        });
+        return;
+    }
+
+    addUserToTeam(values.teamName, values.username, values.password);
     setUser({ username: values.username, teamName: values.teamName });
     router.push("/dashboard");
   }
@@ -88,18 +100,18 @@ export default function LoginPage() {
 
             <Tabs defaultValue="participant" className="w-full">
                 <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="participant">Participant</TabsTrigger>
-                    <TabsTrigger value="admin">Admin</TabsTrigger>
+                    <TabsTrigger value="participant" className="gap-2"><Users className="h-4 w-4"/>Participant</TabsTrigger>
+                    <TabsTrigger value="admin" className="gap-2"><Shield className="h-4 w-4"/>Admin</TabsTrigger>
                 </TabsList>
                 <TabsContent value="participant">
                     <Card className="shadow-2xl shadow-primary/10">
                         <CardHeader>
-                        <CardTitle>Participant Login</CardTitle>
-                        <CardDescription>Enter your details to join the contest. Max 3 members per team.</CardDescription>
+                        <CardTitle>Join or Create a Team</CardTitle>
+                        <CardDescription>Enter a team name. If it exists, enter its password. If not, your password will create a new team.</CardDescription>
                         </CardHeader>
                         <CardContent>
                         <Form {...participantForm}>
-                            <form onSubmit={participantForm.handleSubmit(onParticipantSubmit)} className="space-y-6">
+                            <form onSubmit={participantForm.handleSubmit(onParticipantSubmit)} className="space-y-4">
                             <FormField
                                 control={participantForm.control}
                                 name="username"
@@ -126,8 +138,21 @@ export default function LoginPage() {
                                 </FormItem>
                                 )}
                             />
+                             <FormField
+                                control={participantForm.control}
+                                name="password"
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Team Password</FormLabel>
+                                    <FormControl>
+                                    <Input type="password" placeholder="Enter team password" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
                             <Button type="submit" className="w-full font-bold" size="lg">
-                                Enter the Borderland
+                                Join The Borderland
                             </Button>
                             </form>
                         </Form>

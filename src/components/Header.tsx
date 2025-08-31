@@ -1,8 +1,9 @@
+
 "use client";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Code, LogOut, User, Trophy, LayoutDashboard } from "lucide-react";
+import { Code, LogOut, User, Trophy, LayoutDashboard, Users } from "lucide-react";
 
 import { useUser } from "@/context/UserContext";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ export default function Header() {
   const navLinks = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
+    { href: "/team", label: "Team", icon: Users },
   ];
 
   return (
