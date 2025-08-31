@@ -33,7 +33,7 @@ export default function RootLayout({
                 playsInline
                 className="w-full h-full object-cover"
             >
-                <source src="https://cdn.pixabay.com/video/2021/03/13/67891-536906412_large.mp4" type="video/mp4" />
+                <source src="https://cdn.pixabay.com/video/2024/05/23/212450-945952449_large.mp4" type="video/mp4" />
                 Your browser does not support the video tag.
             </video>
             <div className="absolute top-0 left-0 w-full h-full bg-black/70"></div>
