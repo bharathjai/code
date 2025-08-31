@@ -60,7 +60,10 @@ export function addUserToTeam(teamName: string, username: string, password?: str
 export function isTeamFull(teamName: string, username: string): boolean {
   const teams = getTeams();
   const team = teams[teamName];
-  if (!team) return false; // Not full if it doesn't exist yet
+  // If team doesn't exist, it's not full.
+  if (!team || !team.members) {
+    return false;
+  }
   
   // If the user is already a member, they can log in again.
   if (team.members.includes(username)) {
