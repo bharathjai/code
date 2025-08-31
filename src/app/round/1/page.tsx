@@ -18,11 +18,25 @@ import ConfettiCannon from "@/components/ConfettiCannon";
 
 const ROUND_TIME_LIMIT_SECONDS = 1800; // 30 minutes
 
+// Function to shuffle an array
+const shuffleArray = (array: any[]) => {
+  let currentIndex = array.length, randomIndex;
+  while (currentIndex !== 0) {
+    randomIndex = Math.floor(Math.random() * currentIndex);
+    currentIndex--;
+    [array[currentIndex], array[randomIndex]] = [
+      array[randomIndex], array[currentIndex]];
+  }
+  return array;
+}
+
+
 export default function MCQChallengePage() {
   const { user, isLoading } = useUser();
   const router = useRouter();
   const { toast } = useToast();
 
+  const [shuffledQuestions, setShuffledQuestions] = useState<MCQQuestion[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<{ [key: number]: string }>({});
   const [timeLeft, setTimeLeft] = useState(ROUND_TIME_LIMIT_SECONDS);
@@ -32,6 +46,8 @@ export default function MCQChallengePage() {
   useEffect(() => {
     if (!isLoading && !user) {
       router.push("/");
+    } else {
+        setShuffledQuestions(shuffleArray([...mcqQuestions]));
     }
   }, [user, isLoading, router]);
 
@@ -57,7 +73,7 @@ export default function MCQChallengePage() {
   };
 
   const handleNext = () => {
-    if (currentQuestionIndex < mcqQuestions.length - 1) {
+    if (currentQuestionIndex < shuffledQuestions.length - 1) {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
     }
   };
@@ -72,13 +88,13 @@ export default function MCQChallengePage() {
     if (isFinished) return;
 
     let calculatedScore = 0;
-    mcqQuestions.forEach((q) => {
+    shuffledQuestions.forEach((q) => {
       if (answers[q.id] === q.correctAnswer) {
         calculatedScore++;
       }
     });
     
-    const finalScore = Math.round((calculatedScore / mcqQuestions.length) * 100);
+    const finalScore = Math.round((calculatedScore / shuffledQuestions.length) * 100);
     setScore(finalScore);
     setIsFinished(true);
 
@@ -95,12 +111,12 @@ export default function MCQChallengePage() {
     }
   };
   
-  const currentQuestion = mcqQuestions[currentQuestionIndex];
-  const progress = ((currentQuestionIndex + 1) / mcqQuestions.length) * 100;
-
-  if (isLoading || !user) {
+  if (isLoading || !user || shuffledQuestions.length === 0) {
     return <div>Loading...</div>;
   }
+  
+  const currentQuestion = shuffledQuestions[currentQuestionIndex];
+  const progress = ((currentQuestionIndex + 1) / shuffledQuestions.length) * 100;
 
   if (isFinished) {
     return (
@@ -119,7 +135,7 @@ export default function MCQChallengePage() {
                 <CardContent className="space-y-6">
                     <div className="text-6xl font-bold text-primary">{score}<span className="text-2xl text-muted-foreground">/100</span></div>
                      <div className="max-h-60 overflow-y-auto space-y-4 p-4 bg-muted/50 rounded-lg">
-                        {mcqQuestions.map(q => (
+                        {shuffledQuestions.map(q => (
                             <div key={q.id} className="text-left p-3 rounded-md bg-background">
                                 <p className="font-semibold">{q.id}. {q.question}</p>
                                 <div className={`flex items-center gap-2 mt-2 text-sm ${answers[q.id] === q.correctAnswer ? 'text-green-500' : 'text-destructive'}`}>
@@ -157,7 +173,7 @@ export default function MCQChallengePage() {
             <div className="flex justify-between items-center">
                 <div>
                     <CardTitle className="font-headline text-2xl">Round 1: MCQ Challenge</CardTitle>
-                    <CardDescription>Question {currentQuestionIndex + 1} of {mcqQuestions.length}</CardDescription>
+                    <CardDescription>Question {currentQuestionIndex + 1} of {shuffledQuestions.length}</CardDescription>
                 </div>
                 <div className="flex items-center gap-2 text-primary font-semibold font-mono bg-primary/10 px-3 py-1 rounded-md">
                     <Clock className="h-5 w-5" />
@@ -185,7 +201,7 @@ export default function MCQChallengePage() {
             <Button variant="outline" onClick={handlePrev} disabled={currentQuestionIndex === 0}>
               Previous
             </Button>
-            {currentQuestionIndex === mcqQuestions.length - 1 ? (
+            {currentQuestionIndex === shuffledQuestions.length - 1 ? (
                 <Button onClick={finishQuiz} className="bg-green-600 hover:bg-green-700">
                     Finish
                 </Button>
