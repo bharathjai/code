@@ -62,6 +62,7 @@ export default function RoundsSection({ interactive = false, roundsStatus = {} }
           const status = roundsStatus[round.id] || 'Not Started';
           const isPlayable = interactive && status === 'In Progress';
           const isFinished = status === 'Finished';
+          const isLocked = !isPlayable;
 
           return (
             <Card
@@ -70,7 +71,7 @@ export default function RoundsSection({ interactive = false, roundsStatus = {} }
                 "bg-card/80 backdrop-blur-sm border-primary/20 rounded-xl overflow-hidden group transition-all duration-300 ease-in-out transform flex flex-col",
                 isPlayable && "hover:-translate-y-1 hover:shadow-xl",
                 isPlayable && round.glowColor,
-                status !== 'In Progress' && "opacity-70"
+                isLocked && "opacity-70"
               )}
             >
                 <CardHeader className="flex-row items-start gap-4">
