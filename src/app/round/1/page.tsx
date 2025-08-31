@@ -30,6 +30,8 @@ const shuffleArray = (array: any[]) => {
   return array;
 }
 
+const getTeamQuizKey = (teamName: string) => `borderland-quiz-order-${teamName}`;
+
 
 export default function MCQChallengePage() {
   const { user, isLoading } = useUser();
@@ -46,8 +48,17 @@ export default function MCQChallengePage() {
   useEffect(() => {
     if (!isLoading && !user) {
       router.push("/");
-    } else {
-        setShuffledQuestions(shuffleArray([...mcqQuestions]));
+    } else if (user) {
+        const teamQuizKey = getTeamQuizKey(user.teamName);
+        const storedOrder = sessionStorage.getItem(teamQuizKey);
+
+        if (storedOrder) {
+            setShuffledQuestions(JSON.parse(storedOrder));
+        } else {
+            const newShuffledOrder = shuffleArray([...mcqQuestions]);
+            sessionStorage.setItem(teamQuizKey, JSON.stringify(newShuffledOrder));
+            setShuffledQuestions(newShuffledOrder);
+        }
     }
   }, [user, isLoading, router]);
 
