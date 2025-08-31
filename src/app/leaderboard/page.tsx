@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -10,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Trophy } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import RoundsSection from "@/components/RoundsSection";
+import VideoBackground from "@/components/VideoBackground";
 
 export default function LeaderboardPage() {
     const { user, isLoading } = useUser();
@@ -50,6 +52,8 @@ export default function LeaderboardPage() {
     };
 
     return (
+        <>
+        <VideoBackground />
         <div className="min-h-screen flex flex-col">
         <Header />
         <main className="flex-grow container mx-auto p-4 md:p-8 max-w-5xl">
@@ -100,5 +104,6 @@ export default function LeaderboardPage() {
 
         </main>
         </div>
+        </>
     );
 }

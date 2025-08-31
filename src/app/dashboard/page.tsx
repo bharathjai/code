@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import FocusModeTerminated from "./FocusModeTerminated";
 import ConfettiCannon from "@/components/ConfettiCannon";
 import RoundsSection from "@/components/RoundsSection";
+import VideoBackground from "@/components/VideoBackground";
 
 type RoundStatus = 'Not Started' | 'In Progress' | 'Finished';
 type RoundsState = Record<string, RoundStatus>;
@@ -87,6 +88,8 @@ export default function DashboardPage() {
   const noChancesLeft = remainingChances <= 0;
 
   return (
+    <>
+    <VideoBackground />
     <div className="min-h-screen flex flex-col">
       {allProblemsSolved && <ConfettiCannon />}
       <Header />
@@ -135,5 +138,6 @@ export default function DashboardPage() {
         )}
       </main>
     </div>
+    </>
   );
 }

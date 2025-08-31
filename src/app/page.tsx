@@ -21,6 +21,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Code, Shield, Users, UserPlus } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { addUserToTeam, isTeamFull, validateTeamPassword, teamExists } from "@/lib/team-data";
+import VideoBackground from "@/components/VideoBackground";
 
 const joinTeamFormSchema = z.object({
   username: z.string().min(2, "Username must be at least 2 characters."),
@@ -109,6 +110,8 @@ export default function LoginPage() {
   }
 
   return (
+    <>
+    <VideoBackground />
     <main className="flex min-h-screen flex-col items-center justify-center p-4">
         <div className="w-full max-w-md">
             <div className="flex justify-center mb-6">
@@ -240,5 +243,6 @@ export default function LoginPage() {
         <p>&copy; {new Date().getFullYear()} BorderlandCoder. All rights reserved.</p>
       </footer>
     </main>
+    </>
   );
 }
