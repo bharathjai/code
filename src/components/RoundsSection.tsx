@@ -1,50 +1,54 @@
+
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "./ui/card";
 import { Button } from "./ui/button";
-import { ClipboardList, Gamepad2, GitFork, Terminal, Lock, ArrowRight } from "lucide-react";
+import { ClipboardList, Gamepad2, GitFork, Terminal, Lock, ArrowRight, CirclePlay, CircleCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+type RoundStatus = 'Not Started' | 'In Progress' | 'Finished';
+type RoundsState = Record<string, RoundStatus>;
 
 const roundsData = [
   {
+    id: "round-1",
     title: "Round 1: MCQ Challenge",
     description: "A rapid-fire quiz testing core computer science and programming concepts.",
     icon: ClipboardList,
     glowColor: "hover:shadow-red-500/50",
     href: "/round/1",
-    disabled: false,
   },
   {
+    id: "round-2",
     title: "Round 2: DSA Mini-Game",
     description: "A fun, interactive game designed around Data Structures & Algorithms.",
     icon: Gamepad2,
     glowColor: "hover:shadow-yellow-400/50",
     href: "/round/2",
-    disabled: false,
   },
   {
+    id: "round-3",
     title: "Round 3: Tree Puzzles",
     description: "Players must solve a series of tree-based puzzles, including BSTs and Heaps.",
     icon: GitFork,
     glowColor: "hover:shadow-red-500/50",
     href: "/round/3",
-    disabled: false,
   },
   {
+    id: "round-4",
     title: "Round 4: DSA Problems",
     description: "The ultimate test: classic data structure and algorithm coding problems.",
     icon: Terminal,
     glowColor: "hover:shadow-blue-500/50",
     href: "/round/4",
-    disabled: false,
   },
 ];
 
 interface RoundsSectionProps {
     interactive?: boolean;
-    contestStarted?: boolean;
+    roundsStatus?: RoundsState;
 }
 
-export default function RoundsSection({ interactive = false, contestStarted = false }: RoundsSectionProps) {
+export default function RoundsSection({ interactive = false, roundsStatus = {} }: RoundsSectionProps) {
   return (
     <div className="w-full max-w-5xl mx-auto py-16 px-4 md:px-8">
       <div className="text-center mb-12">
@@ -55,7 +59,9 @@ export default function RoundsSection({ interactive = false, contestStarted = fa
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {roundsData.map((round, index) => {
-          const isPlayable = interactive && !round.disabled && contestStarted;
+          const status = roundsStatus[round.id] || 'Not Started';
+          const isPlayable = interactive && status === 'In Progress';
+          const isFinished = status === 'Finished';
 
           return (
             <Card
@@ -64,7 +70,7 @@ export default function RoundsSection({ interactive = false, contestStarted = fa
                 "bg-card/80 backdrop-blur-sm border-primary/20 rounded-xl overflow-hidden group transition-all duration-300 ease-in-out transform flex flex-col",
                 isPlayable && "hover:-translate-y-1 hover:shadow-xl",
                 isPlayable && round.glowColor,
-                !isPlayable && "opacity-70"
+                status !== 'In Progress' && "opacity-70"
               )}
             >
                 <CardHeader className="flex-row items-start gap-4">
@@ -79,18 +85,23 @@ export default function RoundsSection({ interactive = false, contestStarted = fa
                     <p className="text-muted-foreground text-sm">{round.description}</p>
                 </CardContent>
                 <CardFooter className="bg-card/50 p-4">
-                     {interactive && !isPlayable && (
-                      <Button variant="secondary" disabled className="w-full">
-                        <Lock className="mr-2 h-4 w-4" />
-                        {contestStarted ? 'Locked' : 'Contest Not Started'}
+                    {!interactive ? null :
+                     isFinished ? (
+                      <Button variant="secondary" disabled className="w-full bg-green-500/10 border-green-500/20 text-green-400">
+                        <CircleCheck className="mr-2 h-4 w-4" />
+                        Finished
                       </Button>
-                    )}
-                    {isPlayable && (
+                    ) : isPlayable ? (
                       <Button asChild className="w-full font-bold">
                          <Link href={round.href}>
-                            {round.href.startsWith("/round") ? "Start Challenge" : "View Problems"}
+                            {round.href.startsWith("/round/4") ? "View Problems" : "Start Challenge"}
                             <ArrowRight className="ml-2 h-4 w-4"/>
                          </Link>
+                      </Button>
+                    ) : (
+                      <Button variant="secondary" disabled className="w-full">
+                        <Lock className="mr-2 h-4 w-4" />
+                        Not Started
                       </Button>
                     )}
                 </CardFooter>

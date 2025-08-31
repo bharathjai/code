@@ -68,6 +68,11 @@ export default function CountdownTimer() {
         return null;
     }
     
+    // This component is now deprecated with per-round controls, so we render nothing.
+    // It is kept in the codebase in case global timer functionality is desired again.
+    return null;
+
+    /*
     if (contestStatus === 'waiting' || !timeLeft) {
         return (
              <Card className="mb-8 bg-card/50 border-dashed">
@@ -136,5 +141,5 @@ export default function CountdownTimer() {
             </CardContent>
         </Card>
     );
+    */
 }
-

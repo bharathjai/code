@@ -9,16 +9,28 @@ import Header from "@/components/Header";
 import { problems, getSolvedProblems, getRemainingChances } from "@/lib/mock-data";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Ban, CheckCircle, Terminal } from "lucide-react";
+import { Ban, CheckCircle, Terminal, Lock } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+
+type RoundStatus = 'Not Started' | 'In Progress' | 'Finished';
+
+const getRoundStatus = (): RoundStatus => {
+    if (typeof window === 'undefined') return 'Not Started';
+    const stored = localStorage.getItem('borderland-rounds-status');
+    if (stored) {
+        const statuses = JSON.parse(stored);
+        return statuses['round-4'] || 'Not Started';
+    }
+    return 'Not Started';
+};
 
 export default function Round4Page() {
   const { user, isLoading } = useUser();
   const router = useRouter();
   const [solvedProblems, setSolvedProblems] = useState<string[]>([]);
   const [remainingChances, setRemainingChances] = useState(5);
-  const [contestStarted, setContestStarted] = useState(false);
+  const [roundStatus, setRoundStatus] = useState<RoundStatus>('Not Started');
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -32,8 +44,7 @@ export default function Round4Page() {
       setRemainingChances(getRemainingChances(user.teamName));
     }
     const handleStorageChange = () => {
-        const endTime = localStorage.getItem('contestEndTime');
-        setContestStarted(!!endTime);
+        setRoundStatus(getRoundStatus());
     };
 
     window.addEventListener('storage', handleStorageChange);
@@ -60,6 +71,34 @@ export default function Round4Page() {
   }
 
   const noChancesLeft = remainingChances <= 0;
+  const contestStarted = roundStatus === 'In Progress';
+
+  if (!contestStarted) {
+      return (
+          <div className="min-h-screen flex flex-col">
+              <Header />
+              <main className="flex-grow container mx-auto p-4 md:p-8 flex items-center justify-center">
+                   <Card className="max-w-md text-center">
+                        <CardHeader>
+                            <CardTitle className="font-headline text-3xl">Round 4: Coding Problems</CardTitle>
+                            <CardDescription>This round is not active yet.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-muted-foreground mb-6">
+                                Please wait for the admin to start this round.
+                            </p>
+                            <Lock className="h-12 w-12 text-primary mx-auto" />
+                        </CardContent>
+                        <CardFooter>
+                            <Button onClick={() => router.push('/dashboard')} className="w-full">
+                                Back to Dashboard
+                            </Button>
+                        </CardFooter>
+                   </Card>
+              </main>
+          </div>
+      )
+  }
 
   return (
     <div className="min-h-screen flex flex-col">

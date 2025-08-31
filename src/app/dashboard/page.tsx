@@ -18,13 +18,22 @@ import FocusModeTerminated from "./FocusModeTerminated";
 import ConfettiCannon from "@/components/ConfettiCannon";
 import RoundsSection from "@/components/RoundsSection";
 
+type RoundStatus = 'Not Started' | 'In Progress' | 'Finished';
+type RoundsState = Record<string, RoundStatus>;
+
+const getRoundsStatus = (): RoundsState => {
+    if (typeof window === 'undefined') return {};
+    const stored = localStorage.getItem('borderland-rounds-status');
+    return stored ? JSON.parse(stored) : {};
+};
+
 export default function DashboardPage() {
   const { user, isLoading } = useUser();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [solvedProblems, setSolvedProblems] = useState<string[]>([]);
   const [remainingChances, setRemainingChances] = useState(5);
-  const [contestStarted, setContestStarted] = useState(false);
+  const [roundsStatus, setRoundsStatus] = useState<RoundsState>({});
   const [allProblemsSolved, setAllProblemsSolved] = useState(false);
 
   const terminated = searchParams.get('terminated') === 'true';
@@ -45,8 +54,7 @@ export default function DashboardPage() {
       }
     }
     const handleStorageChange = () => {
-        const endTime = localStorage.getItem('contestEndTime');
-        setContestStarted(!!endTime);
+        setRoundsStatus(getRoundsStatus());
     };
 
     window.addEventListener('storage', handleStorageChange);
@@ -57,8 +65,8 @@ export default function DashboardPage() {
     };
   }, [user]);
 
-  const handleContestStart = () => {
-    setContestStarted(true);
+  const handleContestDataChange = (newStatus: RoundsState) => {
+    setRoundsStatus(newStatus);
   }
 
   if (isLoading || !user) {
@@ -88,14 +96,15 @@ export default function DashboardPage() {
           Welcome, {user.username}!
         </h1>
         <p className="text-muted-foreground mb-8">
-            The clock is ticking. Choose a problem to begin. You have {remainingChances} chance{remainingChances !== 1 ? 's' : ''} left.
+            The clock is ticking. Choose a problem to begin. You have {remainingChances} chance{remainingChances !== 1 ? 's' : ''} left for Round 4.
         </p>
 
-        {user.isAdmin && <AdminPanel onContestStart={handleContestStart} />}
+        {user.isAdmin && <AdminPanel onContestStart={handleContestDataChange} />}
 
-        <CountdownTimer />
+        {/* The global countdown timer might be deprecated with per-round starts */}
+        {/* <CountdownTimer /> */}
 
-        <RoundsSection interactive={true} contestStarted={contestStarted} />
+        <RoundsSection interactive={true} roundsStatus={roundsStatus} />
         
         {allProblemsSolved && (
             <Card className="mb-8 border-green-500 bg-green-500/10">
@@ -104,7 +113,7 @@ export default function DashboardPage() {
                     <div>
                         <CardTitle className="text-green-400">Congratulations!</CardTitle>
                         <CardDescription>
-                            Your team has solved all the problems!
+                            Your team has solved all the problems in Round 4!
                         </CardDescription>
                     </div>
                 </CardHeader>
@@ -116,7 +125,7 @@ export default function DashboardPage() {
                 <CardHeader className="flex-row items-center gap-4">
                     <Ban className="w-8 h-8 text-destructive" />
                     <div>
-                        <CardTitle className="text-destructive">No Attempts Left</CardTitle>
+                        <CardTitle className="text-destructive">No Attempts Left for Round 4</CardTitle>
                         <CardDescription>
                             Your team has used all of its attempts for the coding problems.
                         </CardDescription>
