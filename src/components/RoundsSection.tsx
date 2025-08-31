@@ -96,8 +96,6 @@ export default function RoundsSection({ interactive = false, roundsStatus = {} }
           
           const isPlayable = interactive && adminStatus === 'In Progress' && !participantFinished;
           const isAdminFinished = adminStatus === 'Finished';
-          const isLocked = !isPlayable;
-
           const cardIsFinished = isAdminFinished || participantFinished;
 
           return (
@@ -107,7 +105,8 @@ export default function RoundsSection({ interactive = false, roundsStatus = {} }
                 "bg-card/80 backdrop-blur-sm border-primary/20 rounded-xl overflow-hidden group transition-all duration-300 ease-in-out transform flex flex-col",
                 isPlayable && "hover:-translate-y-1 hover:shadow-xl",
                 isPlayable && round.glowColor,
-                (isLocked || cardIsFinished) && "opacity-70"
+                adminStatus === 'Not Started' && 'blur-sm opacity-50 cursor-not-allowed',
+                cardIsFinished && !isPlayable && "opacity-70"
               )}
             >
                 <CardHeader className="flex-row items-start gap-4">
