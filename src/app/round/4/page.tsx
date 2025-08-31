@@ -71,9 +71,9 @@ export default function Round4Page() {
   }
 
   const noChancesLeft = remainingChances <= 0;
-  const contestStarted = roundStatus === 'In Progress';
+  const roundIsActive = roundStatus === 'In Progress';
 
-  if (!contestStarted) {
+  if (!roundIsActive) {
       return (
           <div className="min-h-screen flex flex-col">
               <Header />
@@ -127,7 +127,7 @@ export default function Round4Page() {
         <div className="grid gap-6 md:grid-cols-2 max-w-5xl mx-auto">
             {problems.map((problem) => {
                 const isSolved = solvedProblems.includes(problem.id);
-                const isPlayable = contestStarted && !isSolved && !noChancesLeft;
+                const isPlayable = roundIsActive && !isSolved && !noChancesLeft;
                 return (
                     <Card key={problem.id} className={cn("flex flex-col transition-all", !isPlayable && "opacity-60")}>
                         <CardHeader>
@@ -146,7 +146,7 @@ export default function Round4Page() {
                             <Button asChild className="w-full" disabled={!isPlayable}>
                                 <Link href={`/problem/${problem.id}`}>
                                     <Terminal className="mr-2 h-4 w-4" />
-                                    {isSolved ? "View Problem" : "Solve Problem"}
+                                    {isSolved ? "Solved" : "Solve Problem"}
                                 </Link>
                             </Button>
                         </CardFooter>

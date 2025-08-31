@@ -66,7 +66,7 @@ export default function TreeGameHubPage() {
                 const isLocked = isRoundComplete;
 
                 return (
-                    <Card key={challenge.id} className={cn("flex flex-col transition-all", isLocked && "opacity-60 pointer-events-none")}>
+                    <Card key={challenge.id} className={cn("flex flex-col transition-all", (isLocked || isCompleted) && "opacity-60")}>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-3">
                                 <GitBranch className="h-6 w-6 text-primary"/>
@@ -83,10 +83,10 @@ export default function TreeGameHubPage() {
                             )}
                         </CardContent>
                         <CardFooter>
-                            <Button asChild className="w-full" disabled={isLocked}>
+                            <Button asChild className="w-full" disabled={isLocked || isCompleted}>
                                 <Link href={`/round/3/${challenge.id}`}>
-                                    {isCompleted ? "Re-attempt" : "Start Puzzle"}
-                                    <ArrowRight className="ml-2 h-4 w-4"/>
+                                    {isCompleted ? "Completed" : "Start Puzzle"}
+                                    {!isCompleted && <ArrowRight className="ml-2 h-4 w-4"/>}
                                 </Link>
                             </Button>
                         </CardFooter>
