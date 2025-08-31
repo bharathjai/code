@@ -99,7 +99,7 @@ export default function LoginPage() {
     }
 
     addUserToTeam(values.newTeamName, values.username, values.newPassword);
-    setUser({ username: values.newTeamName, teamName: values.newTeamName });
+    setUser({ username: values.username, teamName: values.newTeamName });
     router.push("/dashboard");
   }
 
