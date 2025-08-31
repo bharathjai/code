@@ -1,5 +1,6 @@
 
 
+
 const TEAMS_DATA_KEY = "borderland-teams";
 const MAX_TEAM_MEMBERS = 3;
 
@@ -41,6 +42,11 @@ function hashPassword(password: string): string {
     return hash.toString();
 }
 
+export function teamExists(teamName: string): boolean {
+    const teams = getTeams();
+    return !!teams[teamName];
+}
+
 export function addUserToTeam(teamName: string, username: string, password?: string) {
   const teams = getTeams();
   if (!teams[teamName]) {
@@ -52,6 +58,9 @@ export function addUserToTeam(teamName: string, username: string, password?: str
   }
 
   if (!teams[teamName].members.includes(username)) {
+    if (teams[teamName].members.length >= MAX_TEAM_MEMBERS) {
+        throw new Error("Team is already full.");
+    }
     teams[teamName].members.push(username);
   }
   saveTeams(teams);
@@ -85,5 +94,6 @@ export function validateTeamPassword(teamName: string, password: string): boolea
 
 export function getTeamMembers(teamName: string): string[] {
     const teams = getTeams();
-    return teams[teamName]?.members || [];
+    const team = teams[teamName];
+    return team?.members || [];
 }

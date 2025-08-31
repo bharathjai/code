@@ -18,20 +18,20 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Code, Shield, Users } from "lucide-react";
+import { Code, Shield, Users, UserPlus } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { addUserToTeam, isTeamFull, validateTeamPassword } from "@/lib/team-data";
+import { addUserToTeam, isTeamFull, validateTeamPassword, teamExists } from "@/lib/team-data";
 
-const participantFormSchema = z.object({
-  username: z.string().min(2, {
-    message: "Username must be at least 2 characters.",
-  }),
-  teamName: z.string().min(2, {
-    message: "Team name must be at least 2 characters.",
-  }),
-  password: z.string().min(4, {
-      message: "Password must be at least 4 characters."
-  })
+const joinTeamFormSchema = z.object({
+  username: z.string().min(2, "Username must be at least 2 characters."),
+  teamName: z.string().min(2, "Team name must be at least 2 characters."),
+  password: z.string().min(1, "Password is required."),
+});
+
+const createTeamFormSchema = z.object({
+  username: z.string().min(2, "Username must be at least 2 characters."),
+  newTeamName: z.string().min(2, "New team name must be at least 2 characters."),
+  newPassword: z.string().min(4, "Password must be at least 4 characters."),
 });
 
 const adminFormSchema = z.object({
@@ -44,41 +44,62 @@ export default function LoginPage() {
   const router = useRouter();
   const { setUser } = useUser();
 
-  const participantForm = useForm<z.infer<typeof participantFormSchema>>({
-    resolver: zodResolver(participantFormSchema),
-    defaultValues: {
-      username: "",
-      teamName: "",
-      password: "",
-    },
+  const joinTeamForm = useForm<z.infer<typeof joinTeamFormSchema>>({
+    resolver: zodResolver(joinTeamFormSchema),
+    defaultValues: { username: "", teamName: "", password: "" },
+  });
+
+  const createTeamForm = useForm<z.infer<typeof createTeamFormSchema>>({
+    resolver: zodResolver(createTeamFormSchema),
+    defaultValues: { username: "", newTeamName: "", newPassword: "" },
   });
 
   const adminForm = useForm<z.infer<typeof adminFormSchema>>({
       resolver: zodResolver(adminFormSchema),
-      defaultValues: {
-          username: "admin",
-      }
-  })
+      defaultValues: { username: "admin" }
+  });
 
-  function onParticipantSubmit(values: z.infer<typeof participantFormSchema>) {
-    if (isTeamFull(values.teamName, values.username)) {
-      participantForm.setError("teamName", {
+  function onJoinTeamSubmit(values: z.infer<typeof joinTeamFormSchema>) {
+    if (!teamExists(values.teamName)) {
+      joinTeamForm.setError("teamName", {
         type: "manual",
-        message: "This team already has 3 members. Please check the team name or create a new one.",
+        message: "This team does not exist. Please create it first.",
+      });
+      return;
+    }
+
+    if (isTeamFull(values.teamName, values.username)) {
+      joinTeamForm.setError("teamName", {
+        type: "manual",
+        message: "This team already has 3 members.",
       });
       return;
     }
 
     if (!validateTeamPassword(values.teamName, values.password)) {
-        participantForm.setError("password", {
+        joinTeamForm.setError("password", {
             type: "manual",
-            message: "Incorrect password for this team. If creating a new team, this will be the password."
+            message: "Incorrect password for this team."
         });
         return;
     }
 
     addUserToTeam(values.teamName, values.username, values.password);
     setUser({ username: values.username, teamName: values.teamName });
+    router.push("/dashboard");
+  }
+
+  function onCreateTeamSubmit(values: z.infer<typeof createTeamFormSchema>) {
+    if (teamExists(values.newTeamName)) {
+      createTeamForm.setError("newTeamName", {
+        type: "manual",
+        message: "A team with this name already exists. Please join it instead.",
+      });
+      return;
+    }
+
+    addUserToTeam(values.newTeamName, values.username, values.newPassword);
+    setUser({ username: values.newTeamName, teamName: values.newTeamName });
     router.push("/dashboard");
   }
 
@@ -105,58 +126,80 @@ export default function LoginPage() {
                 </TabsList>
                 <TabsContent value="participant">
                     <Card className="shadow-2xl shadow-primary/10">
-                        <CardHeader>
-                        <CardTitle>Join or Create a Team</CardTitle>
-                        <CardDescription>Enter a team name. If it exists, enter its password. If not, your password will create a new team.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                        <Form {...participantForm}>
-                            <form onSubmit={participantForm.handleSubmit(onParticipantSubmit)} className="space-y-4">
-                            <FormField
-                                control={participantForm.control}
-                                name="username"
-                                render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Username</FormLabel>
-                                    <FormControl>
-                                    <Input placeholder="Enter your username" {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={participantForm.control}
-                                name="teamName"
-                                render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Team Name</FormLabel>
-                                    <FormControl>
-                                    <Input placeholder="Enter your team name" {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                                )}
-                            />
-                             <FormField
-                                control={participantForm.control}
-                                name="password"
-                                render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Team Password</FormLabel>
-                                    <FormControl>
-                                    <Input type="password" placeholder="Enter team password" {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                                )}
-                            />
-                            <Button type="submit" className="w-full font-bold" size="lg">
-                                Join The Borderland
-                            </Button>
-                            </form>
-                        </Form>
-                        </CardContent>
+                        <Tabs defaultValue="join-team" className="w-full">
+                            <TabsList className="grid w-full grid-cols-2">
+                                <TabsTrigger value="join-team" className="gap-2"><Users className="h-4 w-4"/>Join Team</TabsTrigger>
+                                <TabsTrigger value="create-team" className="gap-2"><UserPlus className="h-4 w-4"/>Create Team</TabsTrigger>
+                            </TabsList>
+                            <TabsContent value="join-team">
+                                <CardHeader>
+                                <CardTitle>Join an Existing Team</CardTitle>
+                                <CardDescription>Enter your username, team name, and the team's password.</CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <Form {...joinTeamForm}>
+                                        <form onSubmit={joinTeamForm.handleSubmit(onJoinTeamSubmit)} className="space-y-4">
+                                             <FormField control={joinTeamForm.control} name="username" render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Username</FormLabel>
+                                                    <FormControl><Input placeholder="Enter your username" {...field} /></FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )} />
+                                            <FormField control={joinTeamForm.control} name="teamName" render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Team Name</FormLabel>
+                                                    <FormControl><Input placeholder="Enter your team's name" {...field} /></FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )} />
+                                            <FormField control={joinTeamForm.control} name="password" render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Team Password</FormLabel>
+                                                    <FormControl><Input type="password" placeholder="Enter team password" {...field} /></FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )} />
+                                            <Button type="submit" className="w-full font-bold" size="lg">Join The Borderland</Button>
+                                        </form>
+                                    </Form>
+                                </CardContent>
+                            </TabsContent>
+                            <TabsContent value="create-team">
+                                <CardHeader>
+                                    <CardTitle>Create a New Team</CardTitle>
+                                    <CardDescription>Choose a unique team name and a password for your new team.</CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                     <Form {...createTeamForm}>
+                                        <form onSubmit={createTeamForm.handleSubmit(onCreateTeamSubmit)} className="space-y-4">
+                                            <FormField control={createTeamForm.control} name="username" render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Your Username</FormLabel>
+                                                    <FormControl><Input placeholder="Enter your username" {...field} /></FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )} />
+                                            <FormField control={createTeamForm.control} name="newTeamName" render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>New Team Name</FormLabel>
+                                                    <FormControl><Input placeholder="Choose a unique team name" {...field} /></FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )} />
+                                            <FormField control={createTeamForm.control} name="newPassword" render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>New Team Password</FormLabel>
+                                                    <FormControl><Input type="password" placeholder="Create a password for your team" {...field} /></FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )} />
+                                            <Button type="submit" className="w-full font-bold" size="lg">Create Team & Enter</Button>
+                                        </form>
+                                    </Form>
+                                </CardContent>
+                            </TabsContent>
+                        </Tabs>
                     </Card>
                 </TabsContent>
                 <TabsContent value="admin">
