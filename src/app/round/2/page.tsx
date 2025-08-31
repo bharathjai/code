@@ -67,10 +67,10 @@ export default function Round2HubPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
             {round2Games.map((game) => {
                 const isCompleted = completedGames.includes(game.id);
-                const isLocked = roundComplete;
+                const isLocked = roundComplete || isCompleted;
 
                 return (
-                    <Card key={game.id} className={cn("flex flex-col transition-all hover:shadow-primary/20 hover:-translate-y-1", (isLocked || isCompleted) && "opacity-60")}>
+                    <Card key={game.id} className={cn("flex flex-col transition-all hover:shadow-primary/20 hover:-translate-y-1", isLocked && "opacity-60")}>
                         <CardHeader className="flex-row items-start gap-4">
                             <div className="p-3 bg-primary/10 rounded-lg">
                                 <game.icon className="h-6 w-6 text-primary"/>
@@ -89,7 +89,7 @@ export default function Round2HubPage() {
                              )}
                         </CardContent>
                         <CardFooter>
-                            <Button asChild className="w-full" disabled={isLocked || isCompleted}>
+                            <Button asChild className="w-full" disabled={isLocked}>
                                 <Link href={game.href}>
                                     {isCompleted ? "Completed" : "Start Game"}
                                     {isCompleted ? null : <ArrowRight className="ml-2 h-4 w-4"/>}
