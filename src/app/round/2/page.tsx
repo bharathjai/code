@@ -89,12 +89,19 @@ export default function Round2HubPage() {
                              )}
                         </CardContent>
                         <CardFooter>
-                            <Button asChild className="w-full" disabled={isLocked}>
-                                <Link href={game.href}>
-                                    {isCompleted ? "Completed" : "Start Game"}
-                                    {isCompleted ? null : <ArrowRight className="ml-2 h-4 w-4"/>}
-                                </Link>
-                            </Button>
+                            {isCompleted ? (
+                                <Button className="w-full" disabled>
+                                    <CheckCircle2 className="mr-2 h-4 w-4"/>
+                                    Completed
+                                </Button>
+                            ) : (
+                                <Button asChild className="w-full" disabled={roundComplete}>
+                                    <Link href={game.href}>
+                                        Start Game
+                                        <ArrowRight className="ml-2 h-4 w-4"/>
+                                    </Link>
+                                </Button>
+                            )}
                         </CardFooter>
                     </Card>
                 )
