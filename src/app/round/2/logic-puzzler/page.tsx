@@ -1,142 +1,173 @@
 
-
 "use client";
 
-import { useState, useEffect, DragEvent } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
-import { gameItems, GameItem, Category } from "@/lib/dsa-game-data";
+import { puzzles, Puzzle } from "@/lib/logic-puzzler-data";
 import { updateLeaderboard } from "@/lib/mock-data";
 import Header from "@/components/Header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Award, CheckCircle2, XCircle, Clock } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Award, Clock, BrainCircuit, Check, X, Shuffle } from "lucide-react";
 import ConfettiCannon from "@/components/ConfettiCannon";
 import { useToast } from "@/hooks/use-toast";
+import { Progress } from "@/components/ui/progress";
+import { DndProvider, useDrag, useDrop } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
+import { cn } from "@/lib/utils";
 
-const ROUND_TIME_LIMIT_SECONDS = 1800; // 30 minutes
+const ROUND_TIME_LIMIT_SECONDS = 600; // 10 minutes
+const ItemType = 'CODE_LINE';
 
-export default function DSASortingGamePage() {
+interface DraggableLineProps {
+  line: string;
+  index: number;
+  moveLine: (dragIndex: number, hoverIndex: number) => void;
+}
+
+const DraggableLine = ({ line, index, moveLine }: DraggableLineProps) => {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [, drop] = useDrop({
+    accept: ItemType,
+    hover(item: { index: number }) {
+      if (!ref.current) return;
+      const dragIndex = item.index;
+      const hoverIndex = index;
+      if (dragIndex === hoverIndex) return;
+      moveLine(dragIndex, hoverIndex);
+      item.index = hoverIndex;
+    },
+  });
+
+  const [{ isDragging }, drag] = useDrag({
+    type: ItemType,
+    item: { index },
+    collect: (monitor) => ({
+      isDragging: monitor.isDragging(),
+    }),
+  });
+
+  drag(drop(ref));
+
+  return (
+    <div ref={ref} className={cn("p-2 bg-background border rounded-md cursor-move font-mono", isDragging && "opacity-50")}>
+      {line}
+    </div>
+  );
+};
+
+export default function LogicPuzzlerPage() {
   const { user, isLoading } = useUser();
   const router = useRouter();
   const { toast } = useToast();
 
-  const [unclassifiedItems, setUnclassifiedItems] = useState<GameItem[]>([]);
-  const [categorizedItems, setCategorizedItems] = useState<Record<Category, GameItem[]>>({
-    Array: [],
-    Stack: [],
-    Queue: [],
-  });
+  const [currentPuzzles, setCurrentPuzzles] = useState<Puzzle[]>([]);
+  const [currentPuzzleIndex, setCurrentPuzzleIndex] = useState(0);
+  const [lines, setLines] = useState<string[]>([]);
+  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
   const [isFinished, setIsFinished] = useState(false);
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(ROUND_TIME_LIMIT_SECONDS);
+  const [correctAnswers, setCorrectAnswers] = useState(0);
 
   useEffect(() => {
     if (!isLoading && !user) {
       router.push("/");
     } else {
-      // Shuffle items for a new game
-      setUnclassifiedItems([...gameItems].sort(() => Math.random() - 0.5));
+      const shuffled = [...puzzles].sort(() => Math.random() - 0.5);
+      setCurrentPuzzles(shuffled);
+      setLines(shuffled[0].shuffled);
     }
   }, [user, isLoading, router]);
 
   useEffect(() => {
-    if (isFinished) return;
+    if (currentPuzzles.length > 0) {
+      setLines(currentPuzzles[currentPuzzleIndex].shuffled);
+      setIsCorrect(null);
+    }
+  }, [currentPuzzleIndex, currentPuzzles]);
 
+  useEffect(() => {
+    if (isFinished) return;
     const timer = setInterval(() => {
-      setTimeLeft((prevTime) => {
-        if (prevTime <= 1) {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
           clearInterval(timer);
           finishGame();
           return 0;
         }
-        return prevTime - 1;
+        return prev - 1;
       });
     }, 1000);
-
     return () => clearInterval(timer);
   }, [isFinished]);
-  
-  const handleDragStart = (e: DragEvent<HTMLDivElement>, item: GameItem) => {
-    e.dataTransfer.setData("text/plain", JSON.stringify(item));
+
+  const moveLine = (dragIndex: number, hoverIndex: number) => {
+    setLines((prevLines) => {
+      const newLines = [...prevLines];
+      const [draggedLine] = newLines.splice(dragIndex, 1);
+      newLines.splice(hoverIndex, 0, draggedLine);
+      return newLines;
+    });
   };
-  
-  const handleDrop = (e: DragEvent<HTMLDivElement>, category: Category) => {
-    e.preventDefault();
-    const item = JSON.parse(e.dataTransfer.getData("text/plain")) as GameItem;
+
+  const checkAnswer = () => {
+    const currentPuzzle = currentPuzzles[currentPuzzleIndex];
+    const correct = JSON.stringify(lines) === JSON.stringify(currentPuzzle.correct);
+    setIsCorrect(correct);
+    if (correct) {
+        setCorrectAnswers(c => c + 1);
+    }
     
-    // Remove from unclassified
-    setUnclassifiedItems(prev => prev.filter(i => i.id !== item.id));
-
-    // Add to the new category
-    setCategorizedItems(prev => ({
-        ...prev,
-        [category]: [...prev[category], item],
-    }));
+    setTimeout(() => {
+        if (currentPuzzleIndex < currentPuzzles.length - 1) {
+            setCurrentPuzzleIndex(i => i + 1);
+        } else {
+            finishGame();
+        }
+    }, 1500);
   };
-
-  const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-  };
-
+  
   const finishGame = () => {
     if (isFinished) return;
-    let correctCount = 0;
-    const totalItems = gameItems.length;
 
-    Object.entries(categorizedItems).forEach(([category, items]) => {
-        items.forEach(item => {
-            if (item.category === category) {
-                correctCount++;
-            }
-        });
-    });
-
-    const finalScore = Math.round((correctCount / totalItems) * 100);
+    const finalScore = Math.round((correctAnswers / currentPuzzles.length) * 100);
     setScore(finalScore);
     setIsFinished(true);
 
     if (user?.teamName) {
-        const pointsAwarded = Math.round(finalScore * 0.8); // 80 points for a perfect score
+        const pointsAwarded = Math.round(finalScore * 0.7);
         updateLeaderboard(user.teamName, pointsAwarded);
-
         toast({
-            title: "DSA Mini-Game Complete!",
-            description: `You scored ${finalScore}%. ${pointsAwarded} points awarded to your team.`,
-            className: "bg-primary text-primary-foreground",
+            title: "Logic Puzzler Complete!",
+            description: `You scored ${finalScore}%. ${pointsAwarded} points awarded.`,
         });
     }
   };
 
-  if (isLoading || !user) {
-    return <div>Loading...</div>;
-  }
+  if (isLoading || !user || currentPuzzles.length === 0) return <div>Loading...</div>;
+
+  const currentPuzzle = currentPuzzles[currentPuzzleIndex];
 
   if (isFinished) {
-     return (
+    return (
       <div className="min-h-screen flex flex-col">
         {score === 100 && <ConfettiCannon />}
         <Header />
         <main className="flex-grow flex items-center justify-center p-4">
-            <Card className="w-full max-w-3xl text-center">
+            <Card className="w-full max-w-2xl text-center">
                 <CardHeader>
-                    <div className="mx-auto bg-primary rounded-full p-4 w-fit mb-4">
-                        <Award className="h-10 w-10 text-primary-foreground" />
-                    </div>
-                    <CardTitle className="font-headline text-3xl">Challenge Complete!</CardTitle>
+                    <div className="mx-auto bg-primary rounded-full p-4 w-fit mb-4"><Award className="h-10 w-10 text-primary-foreground" /></div>
+                    <CardTitle className="font-headline text-3xl">Game Over!</CardTitle>
                     <CardDescription>Here are your results for the Logic Puzzler.</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
+                <CardContent className="space-y-4">
                     <div className="text-6xl font-bold text-primary">{score}<span className="text-2xl text-muted-foreground">/100</span></div>
-                    <div className="text-sm text-muted-foreground">
-                        You correctly categorized {Math.round(score/100 * gameItems.length)} out of {gameItems.length} items.
-                    </div>
+                    <p className="text-muted-foreground">You correctly solved {correctAnswers} out of {currentPuzzles.length} puzzles.</p>
                 </CardContent>
                 <CardFooter>
-                    <Button onClick={() => router.push('/round/2')} className="w-full">
-                        Back to Round 2 Hub
-                    </Button>
+                    <Button onClick={() => router.push('/round/2')} className="w-full">Back to Round 2 Hub</Button>
                 </CardFooter>
             </Card>
         </main>
@@ -144,70 +175,50 @@ export default function DSASortingGamePage() {
     )
   }
 
-  const categories: Category[] = ["Array", "Stack", "Queue"];
-
   return (
+    <DndProvider backend={HTML5Backend}>
     <div className="min-h-screen flex flex-col">
       <Header />
-      <main className="flex-grow container mx-auto p-4 md:p-8">
-        <Card className="mb-8">
-            <CardHeader className="flex-row justify-between items-center">
-                <div>
-                    <CardTitle className="font-headline text-2xl">Logic Puzzler</CardTitle>
-                    <CardDescription>Drag each item from the list into its correct data structure category.</CardDescription>
-                </div>
-                 <div className="flex items-center gap-2 text-primary font-semibold font-mono bg-primary/10 px-3 py-1 rounded-md">
-                    <Clock className="h-5 w-5" />
-                    <span>{Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}</span>
-                </div>
-            </CardHeader>
-            <CardContent>
-                <div 
-                    className="p-4 bg-muted/50 rounded-lg min-h-[120px] mb-6"
-                >
-                    <h3 className="font-semibold mb-2 text-center text-muted-foreground">Unclassified Items</h3>
-                    <div className="flex flex-wrap gap-2 justify-center">
-                        {unclassifiedItems.map(item => (
-                            <div 
-                                key={item.id}
-                                draggable
-                                onDragStart={(e) => handleDragStart(e, item)}
-                                className="bg-background p-2 rounded-md shadow-sm cursor-grab active:cursor-grabbing"
-                            >
-                                {item.name}
-                            </div>
-                        ))}
-                         {unclassifiedItems.length === 0 && <p className="text-sm text-muted-foreground">All items have been categorized!</p>}
+      <main className="flex-grow container mx-auto p-4 md:p-8 flex justify-center items-center">
+        <Card className="w-full max-w-lg">
+          <CardHeader>
+            <div className="flex justify-between items-center mb-4">
+                <div className="flex items-center gap-4">
+                    <BrainCircuit className="h-8 w-8 text-primary" />
+                    <div>
+                        <CardTitle className="font-headline text-2xl">Logic Puzzler</CardTitle>
+                        <CardDescription>Arrange the code to solve the puzzle.</CardDescription>
                     </div>
                 </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {categories.map(category => (
-                        <div key={category}>
-                             <h3 className="font-headline text-lg font-bold text-center mb-4">{category}</h3>
-                            <div 
-                                onDrop={(e) => handleDrop(e, category)}
-                                onDragOver={handleDragOver}
-                                className="bg-muted/30 p-4 rounded-lg min-h-[200px] border-2 border-dashed border-muted-foreground/30 transition-colors"
-                            >
-                                {categorizedItems[category].map(item => (
-                                     <div key={item.id} className="bg-card p-2 rounded-md shadow-sm mb-2">
-                                        {item.name}
-                                    </div>
-                                ))}
-                                {categorizedItems[category].length === 0 && <p className="text-center text-sm text-muted-foreground pt-16">Drop items here</p>}
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </CardContent>
-        </Card>
-        <div className="flex justify-end">
-            <Button onClick={finishGame} disabled={unclassifiedItems.length > 0} className="bg-green-600 hover:bg-green-700">
-                Finish Game
+              <div className="flex items-center gap-2 text-primary font-semibold font-mono bg-primary/10 px-3 py-1 rounded-md">
+                <Clock className="h-5 w-5" />
+                <span>{Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}</span>
+              </div>
+            </div>
+            <Progress value={((currentPuzzleIndex + 1) / currentPuzzles.length) * 100} />
+          </CardHeader>
+          <CardContent className="min-h-[350px]">
+            <p className="text-center bg-muted p-3 rounded-md mb-4">{currentPuzzle.instruction}</p>
+            <div className="space-y-2">
+                {lines.map((line, i) => (
+                    <DraggableLine key={i} index={i} line={line} moveLine={moveLine} />
+                ))}
+            </div>
+          </CardContent>
+          <CardFooter className="flex-col gap-4">
+            <Button onClick={checkAnswer} disabled={isCorrect !== null} className="w-full">
+                Check My Logic
             </Button>
-        </div>
+            {isCorrect !== null && (
+                <div className={`p-3 rounded-md w-full flex items-center justify-center gap-2 text-lg font-semibold ${isCorrect ? 'bg-green-500/20 text-green-500' : 'bg-destructive/20 text-destructive'}`}>
+                    {isCorrect ? <Check/> : <X/>}
+                    {isCorrect ? 'Correct! Next puzzle...' : 'Incorrect. Try again!'}
+                </div>
+             )}
+          </CardFooter>
+        </Card>
       </main>
     </div>
+    </DndProvider>
   );
 }

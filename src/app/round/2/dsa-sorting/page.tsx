@@ -9,12 +9,80 @@ import { updateLeaderboard } from "@/lib/mock-data";
 import Header from "@/components/Header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Award, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { Award, Clock, Shuffle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import ConfettiCannon from "@/components/ConfettiCannon";
 import { useToast } from "@/hooks/use-toast";
+import { DndProvider, useDrag, useDrop } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
 
-const ROUND_TIME_LIMIT_SECONDS = 1800; // 30 minutes
+
+const ROUND_TIME_LIMIT_SECONDS = 300; // 5 minutes
+const ItemType = 'GAME_ITEM';
+
+interface DraggableItemProps {
+  item: GameItem;
+}
+
+const DraggableItem = ({ item }: DraggableItemProps) => {
+  const [{ isDragging }, drag] = useDrag(() => ({
+    type: ItemType,
+    item: { id: item.id },
+    collect: (monitor) => ({
+      isDragging: !!monitor.isDragging(),
+    }),
+  }));
+
+  return (
+    <div
+      ref={drag}
+      className={cn(
+        "bg-background p-2 rounded-md shadow-sm cursor-grab active:cursor-grabbing",
+        isDragging && "opacity-50"
+      )}
+    >
+      {item.name}
+    </div>
+  );
+};
+
+
+interface DropZoneProps {
+    category: Category;
+    items: GameItem[];
+    onDrop: (item: { id: number }, category: Category) => void;
+}
+
+const DropZone = ({ category, items, onDrop }: DropZoneProps) => {
+    const [{ isOver }, drop] = useDrop(() => ({
+        accept: ItemType,
+        drop: (item: { id: number }) => onDrop(item, category),
+        collect: (monitor) => ({
+        isOver: !!monitor.isOver(),
+        }),
+    }));
+
+    return (
+        <div>
+            <h3 className="font-headline text-lg font-bold text-center mb-4">{category}</h3>
+            <div
+                ref={drop}
+                className={cn(
+                "bg-muted/30 p-4 rounded-lg min-h-[200px] border-2 border-dashed border-muted-foreground/30 transition-colors",
+                isOver && "bg-primary/20 border-primary"
+                )}
+            >
+                {items.map(item => (
+                    <div key={item.id} className="bg-card p-2 rounded-md shadow-sm mb-2">
+                        {item.name}
+                    </div>
+                ))}
+                {items.length === 0 && <p className="text-center text-sm text-muted-foreground pt-16">Drop items here</p>}
+            </div>
+        </div>
+    );
+};
+
 
 export default function DSASortingGamePage() {
   const { user, isLoading } = useUser();
@@ -35,7 +103,6 @@ export default function DSASortingGamePage() {
     if (!isLoading && !user) {
       router.push("/");
     } else {
-      // Shuffle items for a new game
       setUnclassifiedItems([...gameItems].sort(() => Math.random() - 0.5));
     }
   }, [user, isLoading, router]);
@@ -57,26 +124,15 @@ export default function DSASortingGamePage() {
     return () => clearInterval(timer);
   }, [isFinished]);
   
-  const handleDragStart = (e: DragEvent<HTMLDivElement>, item: GameItem) => {
-    e.dataTransfer.setData("text/plain", JSON.stringify(item));
-  };
-  
-  const handleDrop = (e: DragEvent<HTMLDivElement>, category: Category) => {
-    e.preventDefault();
-    const item = JSON.parse(e.dataTransfer.getData("text/plain")) as GameItem;
+  const handleDrop = (item: { id: number }, category: Category) => {
+    const droppedItem = unclassifiedItems.find(i => i.id === item.id);
+    if (!droppedItem) return;
     
-    // Remove from unclassified
     setUnclassifiedItems(prev => prev.filter(i => i.id !== item.id));
-
-    // Add to the new category
     setCategorizedItems(prev => ({
         ...prev,
-        [category]: [...prev[category], item],
+        [category]: [...prev[category], droppedItem],
     }));
-  };
-
-  const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
   };
 
   const finishGame = () => {
@@ -101,7 +157,7 @@ export default function DSASortingGamePage() {
         updateLeaderboard(user.teamName, pointsAwarded);
 
         toast({
-            title: "DSA Mini-Game Complete!",
+            title: "DSA Sorting Complete!",
             description: `You scored ${finalScore}%. ${pointsAwarded} points awarded to your team.`,
             className: "bg-primary text-primary-foreground",
         });
@@ -146,6 +202,7 @@ export default function DSASortingGamePage() {
   const categories: Category[] = ["Array", "Stack", "Queue"];
 
   return (
+    <DndProvider backend={HTML5Backend}>
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-grow container mx-auto p-4 md:p-8">
@@ -167,14 +224,7 @@ export default function DSASortingGamePage() {
                     <h3 className="font-semibold mb-2 text-center text-muted-foreground">Unclassified Items</h3>
                     <div className="flex flex-wrap gap-2 justify-center">
                         {unclassifiedItems.map(item => (
-                            <div 
-                                key={item.id}
-                                draggable
-                                onDragStart={(e) => handleDragStart(e, item)}
-                                className="bg-background p-2 rounded-md shadow-sm cursor-grab active:cursor-grabbing"
-                            >
-                                {item.name}
-                            </div>
+                           <DraggableItem key={item.id} item={item} />
                         ))}
                          {unclassifiedItems.length === 0 && <p className="text-sm text-muted-foreground">All items have been categorized!</p>}
                     </div>
@@ -182,21 +232,7 @@ export default function DSASortingGamePage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {categories.map(category => (
-                        <div key={category}>
-                             <h3 className="font-headline text-lg font-bold text-center mb-4">{category}</h3>
-                            <div 
-                                onDrop={(e) => handleDrop(e, category)}
-                                onDragOver={handleDragOver}
-                                className="bg-muted/30 p-4 rounded-lg min-h-[200px] border-2 border-dashed border-muted-foreground/30 transition-colors"
-                            >
-                                {categorizedItems[category].map(item => (
-                                     <div key={item.id} className="bg-card p-2 rounded-md shadow-sm mb-2">
-                                        {item.name}
-                                    </div>
-                                ))}
-                                {categorizedItems[category].length === 0 && <p className="text-center text-sm text-muted-foreground pt-16">Drop items here</p>}
-                            </div>
-                        </div>
+                       <DropZone key={category} category={category} items={categorizedItems[category]} onDrop={handleDrop} />
                     ))}
                 </div>
             </CardContent>
@@ -208,5 +244,6 @@ export default function DSASortingGamePage() {
         </div>
       </main>
     </div>
+    </DndProvider>
   );
 }
