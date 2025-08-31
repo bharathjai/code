@@ -16,6 +16,7 @@ import { Progress } from "@/components/ui/progress";
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { cn } from "@/lib/utils";
+import { markRound2GameAsCompleted } from "@/lib/round-2-games";
 
 const ROUND_TIME_LIMIT_SECONDS = 600; // 10 minutes
 const ItemType = 'CODE_LINE';
@@ -139,6 +140,7 @@ export default function LogicPuzzlerPage() {
     if (user?.teamName) {
         const pointsAwarded = Math.round(finalScore * 0.7);
         updateLeaderboard(user.teamName, pointsAwarded);
+        markRound2GameAsCompleted(user.teamName, "logic-puzzler");
         toast({
             title: "Logic Puzzler Complete!",
             description: `You scored ${finalScore}%. ${pointsAwarded} points awarded.`,

@@ -4,7 +4,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
-import { mcqQuestions, MCQQuestion } from "@/lib/mcq-data";
+import { mcqQuestions, MCQQuestion, markRound1AsCompleted } from "@/lib/mcq-data";
 import { updateLeaderboard } from "@/lib/mock-data";
 import Header from "@/components/Header";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -113,6 +113,7 @@ export default function MCQChallengePage() {
         // Points for MCQ round can be different from coding problems
         const pointsAwarded = Math.round(finalScore * 0.5); // Example: 0.5 points per percentage point
         updateLeaderboard(user.teamName, pointsAwarded);
+        markRound1AsCompleted(user.teamName);
 
         toast({
             title: "MCQ Challenge Completed!",

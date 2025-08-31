@@ -15,6 +15,7 @@ import ConfettiCannon from "@/components/ConfettiCannon";
 import { useToast } from "@/hooks/use-toast";
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
+import { markRound2GameAsCompleted } from "@/lib/round-2-games";
 
 
 const ROUND_TIME_LIMIT_SECONDS = 300; // 5 minutes
@@ -155,7 +156,7 @@ export default function DSASortingGamePage() {
     if (user?.teamName) {
         const pointsAwarded = Math.round(finalScore * 0.8); // 80 points for a perfect score
         updateLeaderboard(user.teamName, pointsAwarded);
-
+        markRound2GameAsCompleted(user.teamName, "dsa-sorting");
         toast({
             title: "DSA Sorting Complete!",
             description: `You scored ${finalScore}%. ${pointsAwarded} points awarded to your team.`,

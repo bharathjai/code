@@ -4,6 +4,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "./ui/card"
 import { Button } from "./ui/button";
 import { ClipboardList, Gamepad2, GitFork, Terminal, Lock, ArrowRight, CirclePlay, CircleCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useUser } from "@/context/UserContext";
+import { getRound1CompletedTeams } from "@/lib/mcq-data";
+import { isRound2Finished } from "@/lib/round-2-games";
+import { isRound3Finished } from "@/lib/tree-game-data";
+import { getSolvedProblems, problems } from "@/lib/mock-data";
+import { useEffect, useState } from "react";
 
 type RoundStatus = 'Not Started' | 'In Progress' | 'Finished';
 type RoundsState = Record<string, RoundStatus>;
@@ -48,7 +54,33 @@ interface RoundsSectionProps {
     roundsStatus?: RoundsState;
 }
 
+const ParticipantRoundStatus = () => {
+    const { user } = useUser();
+    const [completionStatus, setCompletionStatus] = useState<Record<string, boolean>>({});
+
+    useEffect(() => {
+        if (user) {
+            const r1Complete = getRound1CompletedTeams().includes(user.teamName);
+            const r2Complete = isRound2Finished(user.teamName);
+            const r3Complete = isRound3Finished(user.teamName);
+            const r4Complete = getSolvedProblems(user.teamName).length === problems.length;
+
+            setCompletionStatus({
+                'round-1': r1Complete,
+                'round-2': r2Complete,
+                'round-3': r3Complete,
+                'round-4': r4Complete,
+            });
+        }
+    }, [user]);
+
+    return completionStatus;
+}
+
+
 export default function RoundsSection({ interactive = false, roundsStatus = {} }: RoundsSectionProps) {
+  const completionStatus = interactive ? ParticipantRoundStatus() : {};
+
   return (
     <div className="w-full max-w-5xl mx-auto py-16 px-4 md:px-8">
       <div className="text-center mb-12">
@@ -59,10 +91,14 @@ export default function RoundsSection({ interactive = false, roundsStatus = {} }
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {roundsData.map((round, index) => {
-          const status = roundsStatus[round.id] || 'Not Started';
-          const isPlayable = interactive && status === 'In Progress';
-          const isFinished = status === 'Finished';
+          const adminStatus = roundsStatus[round.id] || 'Not Started';
+          const participantFinished = completionStatus[round.id] || false;
+          
+          const isPlayable = interactive && adminStatus === 'In Progress' && !participantFinished;
+          const isAdminFinished = adminStatus === 'Finished';
           const isLocked = !isPlayable;
+
+          const cardIsFinished = isAdminFinished || participantFinished;
 
           return (
             <Card
@@ -71,7 +107,7 @@ export default function RoundsSection({ interactive = false, roundsStatus = {} }
                 "bg-card/80 backdrop-blur-sm border-primary/20 rounded-xl overflow-hidden group transition-all duration-300 ease-in-out transform flex flex-col",
                 isPlayable && "hover:-translate-y-1 hover:shadow-xl",
                 isPlayable && round.glowColor,
-                isLocked && "opacity-70"
+                (isLocked || cardIsFinished) && "opacity-70"
               )}
             >
                 <CardHeader className="flex-row items-start gap-4">
@@ -87,7 +123,7 @@ export default function RoundsSection({ interactive = false, roundsStatus = {} }
                 </CardContent>
                 <CardFooter className="bg-card/50 p-4">
                     {!interactive ? null :
-                     isFinished ? (
+                     cardIsFinished ? (
                       <Button variant="secondary" disabled className="w-full bg-green-500/10 border-green-500/20 text-green-400">
                         <CircleCheck className="mr-2 h-4 w-4" />
                         Finished

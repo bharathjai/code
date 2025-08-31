@@ -15,6 +15,7 @@ import ConfettiCannon from "@/components/ConfettiCannon";
 import { useToast } from "@/hooks/use-toast";
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
+import { markRound2GameAsCompleted } from "@/lib/round-2-games";
 
 const ROUND_TIME_LIMIT_SECONDS = 300; // 5 minutes
 const ItemType = 'COMPLEXITY_ITEM';
@@ -152,6 +153,7 @@ export default function ComplexityMatchPage() {
     if (user?.teamName) {
         const pointsAwarded = Math.round(finalScore * 0.6); // 60 points for a perfect score
         updateLeaderboard(user.teamName, pointsAwarded);
+        markRound2GameAsCompleted(user.teamName, "complexity-match");
         toast({
             title: "Complexity Match Complete!",
             description: `You scored ${finalScore}%. ${pointsAwarded} points awarded.`,

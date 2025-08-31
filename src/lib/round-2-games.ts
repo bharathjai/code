@@ -37,3 +37,38 @@ export const round2Games = [
     href: "/round/2/complexity-match"
   },
 ];
+
+
+const ROUND_2_COMPLETED_KEY = "borderland-r2-completed";
+
+type Round2Completion = {
+    [teamName: string]: string[]; // list of completed game IDs
+}
+
+function getRound2CompletionData(): Round2Completion {
+    if (typeof window === 'undefined') return {};
+    const stored = localStorage.getItem(ROUND_2_COMPLETED_KEY);
+    return stored ? JSON.parse(stored) : {};
+}
+
+export function markRound2GameAsCompleted(teamName: string, gameId: string) {
+    if (typeof window === 'undefined') return;
+    const completionData = getRound2CompletionData();
+    if (!completionData[teamName]) {
+        completionData[teamName] = [];
+    }
+    if (!completionData[teamName].includes(gameId)) {
+        completionData[teamName].push(gameId);
+        localStorage.setItem(ROUND_2_COMPLETED_KEY, JSON.stringify(completionData));
+    }
+}
+
+export function getRound2CompletedGames(teamName: string): string[] {
+    const completionData = getRound2CompletionData();
+    return completionData[teamName] || [];
+}
+
+export function isRound2Finished(teamName: string): boolean {
+    const completedGames = getRound2CompletedGames(teamName);
+    return completedGames.length >= round2Games.length;
+}

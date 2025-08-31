@@ -13,6 +13,7 @@ import { Award, Clock, Rocket, Check, X } from "lucide-react";
 import ConfettiCannon from "@/components/ConfettiCannon";
 import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
+import { markRound2GameAsCompleted } from "@/lib/round-2-games";
 
 const ROUND_TIME_LIMIT_SECONDS = 300; // 5 minutes
 
@@ -85,6 +86,7 @@ export default function AlgoRacePage() {
     if (user?.teamName) {
       const pointsAwarded = Math.round(finalScore * 0.5); // 50 points for a perfect score
       updateLeaderboard(user.teamName, pointsAwarded);
+      markRound2GameAsCompleted(user.teamName, "algo-race");
       toast({
         title: "Algo Race Complete!",
         description: `You scored ${finalScore}%. ${pointsAwarded} points awarded to your team.`,

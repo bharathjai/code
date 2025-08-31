@@ -15,6 +15,7 @@ import ConfettiCannon from "@/components/ConfettiCannon";
 import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
 import CodeEditor from "@/components/CodeEditor";
+import { markRound2GameAsCompleted } from "@/lib/round-2-games";
 
 const ROUND_TIME_LIMIT_SECONDS = 600; // 10 minutes
 
@@ -95,6 +96,7 @@ export default function CodeGuesserPage() {
     if (user?.teamName) {
       const pointsAwarded = Math.round(finalScore * 0.7); // 70 points for a perfect score
       updateLeaderboard(user.teamName, pointsAwarded);
+      markRound2GameAsCompleted(user.teamName, "code-guesser");
       toast({
         title: "Code Guesser Complete!",
         description: `You scored ${finalScore}%. ${pointsAwarded} points awarded to your team.`,
@@ -186,4 +188,3 @@ export default function CodeGuesserPage() {
     </div>
   );
 }
-

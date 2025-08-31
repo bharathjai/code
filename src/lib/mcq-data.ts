@@ -219,3 +219,20 @@ export const mcqQuestions: MCQQuestion[] = [
     explanation: "The Domain Name System (DNS) is the phonebook of the Internet, translating human-readable domain names (like www.google.com) to machine-readable IP addresses."
   }
 ];
+
+const ROUND_1_COMPLETED_KEY = "borderland-r1-completed";
+
+export function markRound1AsCompleted(teamName: string) {
+    if (typeof window === 'undefined') return;
+    const completedTeams = getRound1CompletedTeams();
+    if (!completedTeams.includes(teamName)) {
+        completedTeams.push(teamName);
+        localStorage.setItem(ROUND_1_COMPLETED_KEY, JSON.stringify(completedTeams));
+    }
+}
+
+export function getRound1CompletedTeams(): string[] {
+    if (typeof window === 'undefined') return [];
+    const stored = localStorage.getItem(ROUND_1_COMPLETED_KEY);
+    return stored ? JSON.parse(stored) : [];
+}
