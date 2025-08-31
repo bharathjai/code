@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Code, Shield } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { addUserToTeam, isTeamFull } from "@/lib/team-data";
 
 const participantFormSchema = z.object({
   username: z.string().min(2, {
@@ -55,6 +57,15 @@ export default function LoginPage() {
   })
 
   function onParticipantSubmit(values: z.infer<typeof participantFormSchema>) {
+    if (isTeamFull(values.teamName, values.username)) {
+      participantForm.setError("teamName", {
+        type: "manual",
+        message: "This team already has 3 members. Please check the team name or create a new one.",
+      });
+      return;
+    }
+
+    addUserToTeam(values.teamName, values.username);
     setUser({ username: values.username, teamName: values.teamName });
     router.push("/dashboard");
   }
@@ -84,7 +95,7 @@ export default function LoginPage() {
                     <Card className="shadow-2xl shadow-primary/10">
                         <CardHeader>
                         <CardTitle>Participant Login</CardTitle>
-                        <CardDescription>Enter your details to join the contest.</CardDescription>
+                        <CardDescription>Enter your details to join the contest. Max 3 members per team.</CardDescription>
                         </CardHeader>
                         <CardContent>
                         <Form {...participantForm}>
