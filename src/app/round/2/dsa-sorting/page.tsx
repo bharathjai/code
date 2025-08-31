@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, DragEvent } from "react";
@@ -6,7 +7,7 @@ import { useUser } from "@/context/UserContext";
 import { gameItems, GameItem, Category } from "@/lib/dsa-game-data";
 import { updateLeaderboard } from "@/lib/mock-data";
 import Header from "@/components/Header";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Award, CheckCircle2, XCircle, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
