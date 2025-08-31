@@ -69,8 +69,5 @@ body {
   }
   body {
     @apply bg-background text-foreground;
-    background-color: hsl(var(--background));
-    background-image: radial-gradient(circle at 10% 10%, hsl(var(--primary) / 0.1), transparent 30%),
-                      radial-gradient(circle at 90% 80%, hsl(var(--accent) / 0.1), transparent 30%);
   }
 }

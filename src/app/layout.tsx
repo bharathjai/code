@@ -25,6 +25,20 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&family=Source+Code+Pro:wght@400;500;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn('font-body antialiased min-h-screen bg-background')}>
+        <div className="fixed top-0 left-0 w-full h-full -z-10 overflow-hidden">
+            <video
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full h-full object-cover"
+            >
+                <source src="https://cdn.pixabay.com/video/2021/03/13/67891-536906412_large.mp4" type="video/mp4" />
+                Your browser does not support the video tag.
+            </video>
+            <div className="absolute top-0 left-0 w-full h-full bg-black/70"></div>
+        </div>
+
         <UserProvider>
             <main className="relative z-10">{children}</main>
             <Toaster />
