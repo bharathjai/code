@@ -29,14 +29,6 @@ const roundsData = [
     href: "/round/3",
     disabled: false,
   },
-  {
-    title: "Round 4: DSA Coding Arena",
-    description: "Solve real-world style DSA problems similar to platforms like LeetCode.",
-    icon: Terminal,
-    glowColor: "hover:shadow-yellow-400/50",
-    href: "/dashboard#coding-arena",
-    disabled: false, 
-  },
 ];
 
 interface RoundsSectionProps {
@@ -53,7 +45,7 @@ export default function RoundsSection({ interactive = false, contestStarted = fa
           </h2>
           <p className="text-muted-foreground mt-2">Complete the rounds to prove your skills.</p>
       </div>
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {roundsData.map((round, index) => {
           const isPlayable = interactive && !round.disabled && contestStarted;
 
