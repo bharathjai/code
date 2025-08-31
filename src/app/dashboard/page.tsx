@@ -103,7 +103,7 @@ export default function DashboardPage() {
                     <PartyPopper className="w-8 h-8 text-green-500" />
                     <div>
                         <CardTitle className="text-green-400">Congratulations!</CardTitle>
-                        <CardDescription className="text-green-400/80">
+                        <CardDescription>
                             Your team has solved all the problems!
                         </CardDescription>
                     </div>
@@ -117,7 +117,7 @@ export default function DashboardPage() {
                     <Ban className="w-8 h-8 text-destructive" />
                     <div>
                         <CardTitle className="text-destructive">No Attempts Left</CardTitle>
-                        <CardDescription className="text-destructive/80">
+                        <CardDescription>
                             Your team has used all of its attempts for the coding problems.
                         </CardDescription>
                     </div>
