@@ -111,58 +111,19 @@ export default function DashboardPage() {
             </Card>
         )}
 
-        <div id="coding-problems" className="w-full max-w-5xl mx-auto py-16 px-4 md:px-8">
-            <div className="text-center mb-12">
-                <h2 className="text-4xl font-headline font-bold">
-                    Round 4: Coding Problems
-                </h2>
-                <p className="text-muted-foreground mt-2">Solve these problems to prove your mastery.</p>
-            </div>
-            {noChancesLeft && (
-                <Card className="mb-8 border-destructive bg-destructive/10">
-                    <CardHeader className="flex-row items-center gap-4">
-                        <Ban className="w-8 h-8 text-destructive" />
-                        <div>
-                            <CardTitle className="text-destructive">No Attempts Left</CardTitle>
-                            <CardDescription className="text-destructive/80">
-                                Your team has used all of its attempts for the coding problems.
-                            </CardDescription>
-                        </div>
-                    </CardHeader>
-                </Card>
-            )}
-             <div className="grid gap-6 md:grid-cols-2">
-                {problems.map((problem) => {
-                    const isSolved = solvedProblems.includes(problem.id);
-                    const isPlayable = contestStarted && !isSolved && !noChancesLeft;
-                    return (
-                        <Card key={problem.id} className={cn("flex flex-col transition-all", !isPlayable && "opacity-60")}>
-                            <CardHeader>
-                                <CardTitle>{problem.title}</CardTitle>
-                                <CardDescription>{problem.difficulty} - {problem.points} Points</CardDescription>
-                            </CardHeader>
-                            <CardContent className="flex-grow">
-                                {isSolved && (
-                                    <div className="flex items-center gap-2 text-green-500 text-sm font-semibold">
-                                        <CheckCircle className="h-5 w-5" />
-                                        <span>Solved</span>
-                                    </div>
-                                )}
-                            </CardContent>
-                            <CardFooter>
-                                <Button asChild className="w-full" disabled={!isPlayable}>
-                                    <Link href={`/problem/${problem.id}`}>
-                                        <Terminal className="mr-2 h-4 w-4" />
-                                        {isSolved ? "View Problem" : "Solve Problem"}
-                                    </Link>
-                                </Button>
-                            </CardFooter>
-                        </Card>
-                    );
-                })}
-            </div>
-        </div>
-
+        {noChancesLeft && !allProblemsSolved && (
+            <Card className="mb-8 border-destructive bg-destructive/10 max-w-5xl mx-auto">
+                <CardHeader className="flex-row items-center gap-4">
+                    <Ban className="w-8 h-8 text-destructive" />
+                    <div>
+                        <CardTitle className="text-destructive">No Attempts Left</CardTitle>
+                        <CardDescription className="text-destructive/80">
+                            Your team has used all of its attempts for the coding problems.
+                        </CardDescription>
+                    </div>
+                </CardHeader>
+            </Card>
+        )}
       </main>
     </div>
   );

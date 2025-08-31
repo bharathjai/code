@@ -34,7 +34,7 @@ const roundsData = [
     description: "The ultimate test: classic data structure and algorithm coding problems.",
     icon: Terminal,
     glowColor: "hover:shadow-blue-500/50",
-    href: "/dashboard#coding-problems",
+    href: "/round/4",
     disabled: false,
   },
 ];
@@ -88,7 +88,7 @@ export default function RoundsSection({ interactive = false, contestStarted = fa
                     {isPlayable && (
                       <Button asChild className="w-full font-bold">
                          <Link href={round.href}>
-                            {round.href === "/dashboard#coding-problems" ? "View Problems" : "Start Challenge"}
+                            {round.href.startsWith("/round") ? "Start Challenge" : "View Problems"}
                             <ArrowRight className="ml-2 h-4 w-4"/>
                          </Link>
                       </Button>
