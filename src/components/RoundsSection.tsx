@@ -29,6 +29,14 @@ const roundsData = [
     href: "/round/3",
     disabled: false,
   },
+  {
+    title: "Round 4: DSA Problems",
+    description: "The ultimate test: classic data structure and algorithm coding problems.",
+    icon: Terminal,
+    glowColor: "hover:shadow-blue-500/50",
+    href: "/dashboard#coding-problems",
+    disabled: false,
+  },
 ];
 
 interface RoundsSectionProps {
@@ -45,7 +53,7 @@ export default function RoundsSection({ interactive = false, contestStarted = fa
           </h2>
           <p className="text-muted-foreground mt-2">Complete the rounds to prove your skills.</p>
       </div>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {roundsData.map((round, index) => {
           const isPlayable = interactive && !round.disabled && contestStarted;
 
@@ -80,7 +88,7 @@ export default function RoundsSection({ interactive = false, contestStarted = fa
                     {isPlayable && (
                       <Button asChild className="w-full font-bold">
                          <Link href={round.href}>
-                            {round.href === "/dashboard#coding-arena" ? "View Problems" : "Start Challenge"}
+                            {round.href === "/dashboard#coding-problems" ? "View Problems" : "Start Challenge"}
                             <ArrowRight className="ml-2 h-4 w-4"/>
                          </Link>
                       </Button>
