@@ -28,7 +28,7 @@ import type { GradeCodeSubmissionOutput } from "@/ai/flows/grade-code-submission
 import { Loader2, Send, ServerCrash, CheckCircle2, FileCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@/context/UserContext";
-import { problems, updateLeaderboard, markProblemAsSolved, Problem, useFocusModeChance } from "@/lib/mock-data";
+import { problems, updateLeaderboard, markProblemAsSolved, Problem } from "@/lib/mock-data";
 import CodeEditor from "@/components/CodeEditor";
 
 const submissionSchema = z.object({
@@ -68,7 +68,6 @@ export default function CodeSubmissionForm({ problem }: { problem: Problem }) {
     }
 
     if (!hasSubmitted) {
-        useFocusModeChance(user.teamName);
         setHasSubmitted(true);
     }
 
