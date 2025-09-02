@@ -22,7 +22,7 @@ const customStyle = {
         fontFamily: 'var(--font-code)',
         fontSize: '14px',
         lineHeight: '1.5',
-        padding: '1rem',
+        padding: '1rem', // 16px or p-4
     },
     'code[class*="language-"]': {
         ...vscDarkPlus['code[class*="language-"]'],
@@ -73,7 +73,7 @@ export default function CodeEditor({ value, onChange, language }: CodeEditorProp
     };
 
     return (
-        <div className="relative h-full w-full font-code">
+        <div className="relative h-full w-full font-code text-sm" style={{ lineHeight: '1.5', fontSize: '14px' }}>
             <SyntaxHighlighter
                 language={language}
                 style={customStyle}
@@ -85,10 +85,15 @@ export default function CodeEditor({ value, onChange, language }: CodeEditorProp
                     margin: 0,
                     border: 'none',
                     borderRadius: 0,
+                    fontFamily: "var(--font-code)",
+                    fontSize: '14px',
+                    lineHeight: '1.5'
                 }}
                  codeTagProps={{
                     style: {
                       fontFamily: 'inherit',
+                      fontSize: 'inherit',
+                      lineHeight: 'inherit'
                     },
                   }}
             >
@@ -99,11 +104,11 @@ export default function CodeEditor({ value, onChange, language }: CodeEditorProp
                 onChange={(e) => onChange(e.target.value)}
                 onPaste={handlePaste}
                 spellCheck="false"
-                className="absolute top-0 left-0 w-full h-full box-border bg-transparent text-transparent caret-white resize-none border-0 outline-none font-inherit text-sm leading-relaxed p-0 pl-[4.5rem] pr-4 py-4"
+                className="absolute top-0 left-0 h-full w-full box-border resize-none border-0 bg-transparent p-4 pl-[4.5rem] font-inherit text-transparent caret-white outline-none"
                 style={{
-                     lineHeight: '1.5',
-                     fontSize: '14px',
                      fontFamily: "var(--font-code)",
+                     fontSize: '14px',
+                     lineHeight: '1.5'
                 }}
             />
         </div>
