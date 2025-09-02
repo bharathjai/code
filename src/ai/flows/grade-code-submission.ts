@@ -1,10 +1,11 @@
+
 'use server';
 
 /**
  * @fileOverview Automated code grading flow using Genkit.
  *
  * This file defines a Genkit flow for automatically evaluating code submissions
- * against hidden test cases and calculating a score based on correctness.
+ * by analyzing their correctness against a problem description and test cases.
  *
  * @fileContents
  * - `gradeCodeSubmission`: Function to initiate the code grading flow.
@@ -19,6 +20,8 @@ import {z} from 'genkit';
  * Input schema for the code grading flow.
  */
 const GradeCodeSubmissionInputSchema = z.object({
+  problemTitle: z.string().describe('The title of the coding problem.'),
+  problemStatement: z.string().describe('The full description of the coding problem.'),
   code: z.string().describe('The code submitted by the user.'),
   language: z.string().describe('The programming language of the code.'),
   testCases: z.array(
@@ -26,7 +29,7 @@ const GradeCodeSubmissionInputSchema = z.object({
       input: z.string().describe('The input for the test case.'),
       expectedOutput: z.string().describe('The expected output for the test case.'),
     })
-  ).describe('An array of test cases, including hidden ones.'),
+  ).describe('A sample of test cases to validate the code against.'),
 });
 
 export type GradeCodeSubmissionInput = z.infer<typeof GradeCodeSubmissionInputSchema>;
@@ -35,8 +38,8 @@ export type GradeCodeSubmissionInput = z.infer<typeof GradeCodeSubmissionInputSc
  * Output schema for the code grading flow.
  */
 const GradeCodeSubmissionOutputSchema = z.object({
-  score: z.number().describe('The score of the code submission (0-100).'),
-  feedback: z.string().describe('Feedback on the code submission, explaining which test cases passed or failed.'),
+  score: z.number().min(0).max(100).describe('The calculated score for the submission (0-100), based on the percentage of test cases passed.'),
+  feedback: z.string().describe('Detailed, constructive feedback on the code submission, explaining logical errors, edge cases missed, and reasons for any failed test cases.'),
 });
 
 export type GradeCodeSubmissionOutput = z.infer<typeof GradeCodeSubmissionOutputSchema>;
@@ -57,28 +60,31 @@ const gradeCodeSubmissionPrompt = ai.definePrompt({
   name: 'gradeCodeSubmissionPrompt',
   input: {schema: GradeCodeSubmissionInputSchema},
   output: {schema: GradeCodeSubmissionOutputSchema},
-  prompt: `You are an expert code grader. Your task is to evaluate a user's code submission against a set of hidden test cases and provide a score and feedback.
+  prompt: `You are an expert programming contest judge. Your task is to review a code submission and determine its correctness. Do NOT attempt to execute the code. Instead, perform a logical analysis.
 
-Follow these steps precisely:
-1.  **Analyze the Code**: Carefully review the user's submitted code to understand its logic and what it's trying to accomplish.
-2.  **Simulate Execution**: For each test case provided, mentally execute the code with the given input.
-3.  **Compare Output**: Compare the simulated output of the code with the 'expectedOutput' for that test case.
-4.  **Calculate Score**: The score is the percentage of test cases that pass. For example, if 8 out of 10 test cases pass, the score is 80. If all test cases pass, the score is 100.
-5.  **Generate Feedback**: Provide clear feedback. Explain why the code works or doesn't work. Mention which specific test cases failed and why, if possible. If the code is perfect, congratulate the user.
+**Problem Statement:**
+- **Title:** {{{problemTitle}}}
+- **Description:** {{{problemStatement}}}
 
-**Code Submission:**
-\`\`\`{{{language}}}
+**User's Code Submission ({{{language}}}):**
+\`\`\`
 {{{code}}}
 \`\`\`
 
-**Test Cases:**
-{{#each testCases}}
-- **Test Case {{add @index 1}}:**
-  - Input: \`{{{this.input}}}\`
-  - Expected Output: \`{{{this.expectedOutput}}}\`
-{{/each}}
+**Your Task:**
 
-Evaluate the submission based on the rules above and return the score and detailed feedback.`,
+1.  **Analyze the Code's Logic:** Carefully read the user's code. Understand the algorithm and approach they have taken to solve the problem.
+2.  **Validate Against Test Cases:** For each of the provided test cases, determine if the user's code logic would produce the 'expectedOutput' given the 'input'.
+    - **Test Cases:**
+      {{#each testCases}}
+      - **Test Case:** Input: \`{{{this.input}}}\`, Expected Output: \`{{{this.expectedOutput}}}\`
+      {{/each}}
+3.  **Calculate the Score:** Based on your analysis of the sample test cases, determine the percentage of them that the code would pass. This percentage is the final score. For example, if 4 out of 5 sample test cases would pass, the score is 80.
+4.  **Generate Constructive Feedback:** Provide clear, helpful feedback.
+    - If the code is perfect, congratulate the user and briefly explain why their solution is efficient and correct.
+    - If the code fails, explain the logical flaws. Pinpoint the reason for failure on specific test cases. Suggest improvements or edge cases the user might have missed. Be encouraging.
+
+Provide your final evaluation in the required JSON format.`,
 });
 
 /**
