@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
 import Header from "@/components/Header";
@@ -15,22 +15,30 @@ import VideoBackground from "@/components/VideoBackground";
 
 export const dynamic = "force-dynamic";
 
+// Stable sorting function
+const sortLeaderboard = (data: LeaderboardEntry[]) => {
+  return [...data].sort((a, b) => b.score - a.score);
+};
+
 export default function LeaderboardPage() {
   const { user, isLoading } = useUser();
   const router = useRouter();
-  
-  // Fetch and sort data ONLY ONCE during component initialization.
-  // This is the key fix to prevent re-render loops.
-  const [leaderboardData] = useState<LeaderboardEntry[]>(() => {
-    if (typeof window !== 'undefined') {
-        const data = getLeaderboard();
-        return [...data].sort((a, b) => b.score - a.score);
-    }
-    return [];
-  });
+  const [leaderboardData, setLeaderboardData] = useState<LeaderboardEntry[]>([]);
 
-  // This effect handles user authentication and redirection.
-  // It is now completely separate from the data fetching logic.
+  // Effect to fetch data once on component mount
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const data = getLeaderboard();
+      setLeaderboardData(data);
+    }
+  }, []);
+
+  // Memoize the sorted data to prevent re-sorting on every render
+  const sortedLeaderboard = useMemo(() => {
+    return sortLeaderboard(leaderboardData);
+  }, [leaderboardData]);
+  
+  // Effect to handle user authentication and redirection
   useEffect(() => {
     if (!isLoading && !user) {
       router.push("/");
@@ -84,8 +92,8 @@ export default function LeaderboardPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {leaderboardData.length > 0 ? (
-                    leaderboardData.map((entry, index) => (
+                  {sortedLeaderboard.length > 0 ? (
+                    sortedLeaderboard.map((entry, index) => (
                       <TableRow key={entry.teamName}>
                         <TableCell className="font-medium text-center">
                           <span
