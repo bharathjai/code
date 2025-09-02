@@ -23,7 +23,7 @@ export default function FocusModeTerminated() {
         description: "You have exited full-screen mode. Your attempt has been voided.",
       });
     }
-  }, [terminated, toast]);
+  }, [terminated]);
 
   // This component doesn't render anything itself
   return null;
