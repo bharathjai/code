@@ -61,10 +61,6 @@ export default function DashboardPage() {
     };
   }, []);
 
-  const handleContestDataChange = (newStatus: RoundsState) => {
-    setRoundsStatus(newStatus);
-  }
-
   if (isLoading || !user) {
     return (
         <div className="min-h-screen bg-background">
@@ -99,7 +95,7 @@ export default function DashboardPage() {
                 The clock is ticking. Choose a problem to begin.
             </p>
 
-            {user.isAdmin && <AdminPanel onContestStart={handleContestDataChange} />}
+            {user.isAdmin && <AdminPanel />}
 
             <RoundsSection interactive={true} roundsStatus={roundsStatus} />
             

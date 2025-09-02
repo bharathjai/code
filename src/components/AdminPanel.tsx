@@ -30,7 +30,7 @@ const createInitialState = (): RoundsState => {
     return initialState;
 }
 
-export default function AdminPanel({ onContestStart }: { onContestStart: (rounds: RoundsState) => void }) {
+export default function AdminPanel() {
     const [rounds, setRounds] = useState<RoundsState>(createInitialState);
     const { toast } = useToast();
 
@@ -57,8 +57,10 @@ export default function AdminPanel({ onContestStart }: { onContestStart: (rounds
     const updateRoundStatus = (roundId: string, status: RoundStatus) => {
         const newRoundsState = { ...rounds, [roundId]: status };
         localStorage.setItem('borderland-rounds-status', JSON.stringify(newRoundsState));
-        setRounds(newRoundsState); // Update local state immediately
-        onContestStart(newRoundsState); // Notify parent component of change
+        
+        // The component will re-render via the storage event listener,
+        // but we can set state here for immediate feedback if desired.
+        setRounds(newRoundsState);
         
         toast({
             title: `Round ${roundId.split('-')[1]} Updated`,
@@ -83,7 +85,6 @@ export default function AdminPanel({ onContestStart }: { onContestStart: (rounds
         const initial = createInitialState();
         localStorage.setItem('borderland-rounds-status', JSON.stringify(initial));
         setRounds(initial);
-        onContestStart(initial);
 
         window.location.reload(); // Force a reload to clear all state
         toast({
