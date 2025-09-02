@@ -25,12 +25,11 @@ export default function LeaderboardPage() {
     }, [user, isLoading, router]);
 
     useEffect(() => {
-        if (user) {
-            const data = getLeaderboard();
-            const sortedData = [...data].sort((a, b) => b.score - a.score);
-            setLeaderboardData(sortedData);
-        }
-    }, [user]);
+        // This effect runs only once on mount to fetch the data.
+        const data = getLeaderboard();
+        const sortedData = [...data].sort((a, b) => b.score - a.score);
+        setLeaderboardData(sortedData);
+    }, []); // Empty dependency array ensures this runs only once.
 
 
     if (isLoading || !user) {
