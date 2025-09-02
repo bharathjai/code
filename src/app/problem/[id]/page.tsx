@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
-import { problems } from "@/lib/mock-data";
+import { problems, updateLeaderboardWithHighestScore } from "@/lib/mock-data";
 
 import Header from "@/components/Header";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -104,27 +104,12 @@ export default function ProblemPage() {
       }
     }
 
-    const disableAction = (e: Event) => {
-        e.preventDefault();
-        toast({
-            variant: "destructive",
-            title: "Action Disabled",
-            description: "Copy/paste is disabled in Focus Mode for security reasons."
-        });
-    }
-
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     document.addEventListener("visibilitychange", handleVisibilityChange);
-    document.addEventListener('copy', disableAction);
-    document.addEventListener('cut', disableAction);
-    document.addEventListener('paste', disableAction);
 
     return () => {
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      document.removeEventListener('copy', disableAction);
-      document.removeEventListener('cut', disableAction);
-      document.removeEventListener('paste', disableAction);
       // Ensure we exit fullscreen if the component unmounts for any reason
       if (document.fullscreenElement) {
         document.exitFullscreen();
