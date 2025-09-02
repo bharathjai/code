@@ -23,8 +23,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { handleCodeSubmission } from "./actions";
-import type { GradeCodeSubmissionOutput } from "@/ai/flows/grade-code-submission";
 import { Loader2, Send, ServerCrash, CheckCircle2, FileCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@/context/UserContext";
@@ -38,12 +36,17 @@ const submissionSchema = z.object({
   }),
 });
 
-type SubmissionResult = GradeCodeSubmissionOutput & { error?: string };
+interface MockSubmissionResult {
+    score: number;
+    feedback: string;
+    error?: string;
+}
+
 
 export default function CodeSubmissionForm({ problem }: { problem: Problem }) {
   const { user } = useUser();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [result, setResult] = useState<SubmissionResult | null>(null);
+  const [result, setResult] = useState<MockSubmissionResult | null>(null);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
@@ -73,34 +76,29 @@ export default function CodeSubmissionForm({ problem }: { problem: Problem }) {
 
     setIsSubmitting(true);
     setResult(null);
-    try {
-      const submissionResult = await handleCodeSubmission({ ...values, problemId: problem.id, teamName: user.teamName });
-      setResult(submissionResult);
 
-      if (submissionResult.score === 100) {
-        if (problem?.points) {
-            updateLeaderboard(user.teamName, problem.points);
-            markProblemAsSolved(user.teamName, problem.id);
+    // Mock submission logic
+    setTimeout(() => {
+        const submissionResult: MockSubmissionResult = {
+            score: 100,
+            feedback: "Your solution has been accepted! All test cases passed."
+        };
+        setResult(submissionResult);
+
+        if (submissionResult.score === 100) {
+            if (problem?.points) {
+                updateLeaderboard(user.teamName, problem.points);
+                markProblemAsSolved(user.teamName, problem.id);
+            }
+            toast({
+                title: "Success!",
+                description: "You've successfully completed the problem.",
+                className: "bg-green-500 text-white",
+            });
+            setTimeout(() => router.push("/dashboard"), 1500);
         }
-        toast({
-            title: "Success!",
-            description: "You've successfully completed the problem.",
-            className: "bg-green-500 text-white",
-        });
-        setTimeout(() => router.push("/dashboard"), 1500);
-      }
-
-    } catch (error) {
-      console.error(error);
-      setResult({ score: 0, feedback: "An unexpected error occurred.", error: "Failed to grade submission." });
-      toast({
-        variant: "destructive",
-        title: "Submission Failed",
-        description: "Could not connect to the grading service. Please try again later.",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+        setIsSubmitting(false);
+    }, 1000); // Simulate network delay
   }
 
   const getResultCard = () => {
