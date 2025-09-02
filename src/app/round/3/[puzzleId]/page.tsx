@@ -170,6 +170,7 @@ export default function TreeGameInstancePage() {
   
     return (
       <div
+        key={node.id}
         style={{
           gridRowStart: gridPos.row,
           gridColumnStart: gridPos.col,
@@ -264,12 +265,12 @@ export default function TreeGameInstancePage() {
                         gridTemplateColumns: `repeat(${totalColumns}, 1fr)`,
                     }}
                 >
-                    {challenge.levels.map((level, levelIndex) =>
-                        level.map((nodeId, nodeIndex) => {
+                    {challenge.levels.map((level) =>
+                        level.map((nodeId) => {
                             const nodesInLevel = level.length;
                             const spacing = totalColumns / nodesInLevel;
-                            const col = Math.floor(spacing / 2 + nodeIndex * spacing);
-                            return renderNode(nodeId, { row: levelIndex + 1, col });
+                            const col = Math.floor(spacing / 2 + level.indexOf(nodeId) * spacing);
+                            return renderNode(nodeId, { row: challenge.levels.indexOf(level) + 1, col });
                         })
                     )}
                 </div>
@@ -307,5 +308,3 @@ export default function TreeGameInstancePage() {
     </div>
   );
 }
-
-    
