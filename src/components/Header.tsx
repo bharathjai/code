@@ -9,6 +9,12 @@ import { useUser } from "@/context/UserContext";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+const navLinks = [
+    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
+    { href: "/team", label: "Team", icon: Users },
+];
+
 export default function Header({ disabled = false }: { disabled?: boolean }) {
   const { user, setUser } = useUser();
   const router = useRouter();
@@ -19,12 +25,6 @@ export default function Header({ disabled = false }: { disabled?: boolean }) {
     router.push("/");
   };
   
-  const navLinks = [
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
-    { href: "/team", label: "Team", icon: Users },
-  ];
-
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 max-w-screen-2xl items-center">
