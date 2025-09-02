@@ -177,8 +177,7 @@ export default function ProblemPage() {
   }
 
   return (
-    <div className="h-screen flex flex-col">
-      <Header />
+    <div className="h-screen flex flex-col bg-background">
       {showSecurityFlash && (
           <div className="fixed inset-0 bg-black z-[200] flex items-center justify-center text-white text-4xl font-bold">
               Team: {user.teamName}
