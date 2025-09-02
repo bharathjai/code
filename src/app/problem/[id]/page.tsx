@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
-import { problems, updateLeaderboardWithHighestScore } from "@/lib/mock-data";
+import { problems } from "@/lib/mock-data";
 
 import Header from "@/components/Header";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -115,7 +115,7 @@ export default function ProblemPage() {
         document.exitFullscreen();
       }
     };
-  }, [sessionStarted, toast]);
+  }, [sessionStarted]);
 
 
   if (!problem) {
