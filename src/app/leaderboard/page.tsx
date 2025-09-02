@@ -25,16 +25,17 @@ export default function LeaderboardPage() {
     }, [user, isLoading, router]);
 
     useEffect(() => {
-        // This effect runs only once on mount to fetch the data.
         const data = getLeaderboard();
         const sortedData = [...data].sort((a, b) => b.score - a.score);
         setLeaderboardData(sortedData);
-    }, []); // Empty dependency array ensures this runs only once.
+    }, []); 
 
 
     if (isLoading || !user) {
         return (
             <div className="min-h-screen bg-background">
+                <VideoBackground />
+                <Header />
                 <div className="container mx-auto p-4 max-w-5xl">
                     <Skeleton className="h-14 w-full mb-8" />
                     <Skeleton className="h-96 w-full" />
