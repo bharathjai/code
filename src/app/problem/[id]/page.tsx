@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
-import { problems, getRemainingChances } from "@/lib/mock-data";
+import { problems, getRemainingChances, useFocusModeChance } from "@/lib/mock-data";
 
 import Header from "@/components/Header";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -31,6 +31,13 @@ export default function ProblemPage() {
   const [isExitDialogOpen, setIsExitDialogOpen] = useState(false);
   const [sessionStarted, setSessionStarted] = useState(false);
   const [showSecurityFlash, setShowSecurityFlash] = useState(false);
+  const [remainingChances, setRemainingChances] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (user) {
+      setRemainingChances(getRemainingChances(user.teamName));
+    }
+  }, [user]);
 
   const problem = problems.find((p) => p.id === params.id);
 
@@ -59,8 +66,11 @@ export default function ProblemPage() {
   }
 
   const handleStartSession = () => {
-    setSessionStarted(true);
-    enterFullScreen();
+    if (user) {
+      useFocusModeChance(user.teamName);
+      setSessionStarted(true);
+      enterFullScreen();
+    }
   }
 
   const handleConfirmExit = () => {
@@ -133,7 +143,7 @@ export default function ProblemPage() {
     notFound();
   }
 
-  if (isLoading || !user) {
+  if (isLoading || !user || remainingChances === null) {
     return (
       <div className="min-h-screen bg-background">
         <Skeleton className="h-14 w-full" />
@@ -157,14 +167,14 @@ export default function ProblemPage() {
                     </CardHeader>
                     <CardContent>
                         <p className="text-muted-foreground mb-6">
-                            Once you start, you must remain in full-screen. Exiting will void your attempt and your team name will be recorded. An attempt is only used when you submit code.
+                           Once you start, you must remain in full-screen. Exiting will void your attempt and will be recorded. This will count as one of your attempts.
                         </p>
                         <Button size="lg" onClick={handleStartSession}>
                             <PlayCircle className="mr-2 h-5 w-5" />
                             Start Challenge
                         </Button>
                          <p className="text-sm text-muted-foreground mt-4">
-                            You have {getRemainingChances(user.teamName)} attempts remaining.
+                            You have {remainingChances} attempts remaining.
                         </p>
                     </CardContent>
                 </Card>
@@ -175,7 +185,7 @@ export default function ProblemPage() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <Header />
+      <Header disabled={sessionStarted} />
       {showSecurityFlash && (
           <div className="fixed inset-0 bg-black z-[200] flex items-center justify-center text-white text-4xl font-bold">
               Team: {user.teamName}
