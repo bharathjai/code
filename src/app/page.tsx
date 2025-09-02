@@ -39,6 +39,7 @@ const adminFormSchema = z.object({
     username: z.literal("admin", {
         errorMap: () => ({ message: "Invalid admin username." }),
     }),
+    password: z.string().min(1, "Password is required."),
 });
 
 export default function LoginPage() {
@@ -57,7 +58,7 @@ export default function LoginPage() {
 
   const adminForm = useForm<z.infer<typeof adminFormSchema>>({
       resolver: zodResolver(adminFormSchema),
-      defaultValues: { username: "admin" }
+      defaultValues: { username: "admin", password: "" }
   });
 
   function onJoinTeamSubmit(values: z.infer<typeof joinTeamFormSchema>) {
@@ -105,6 +106,13 @@ export default function LoginPage() {
   }
 
   function onAdminSubmit(values: z.infer<typeof adminFormSchema>) {
+      if (values.password !== '9489890596') {
+          adminForm.setError("password", {
+              type: "manual",
+              message: "Incorrect admin password."
+          });
+          return;
+      }
       setUser({username: values.username, teamName: "Admins"});
       router.push("/dashboard");
   }
@@ -222,6 +230,19 @@ export default function LoginPage() {
                                             <FormLabel>Admin Username</FormLabel>
                                             <FormControl>
                                                 <Input {...field} readOnly className="bg-muted/50" />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={adminForm.control}
+                                        name="password"
+                                        render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Admin Password</FormLabel>
+                                            <FormControl>
+                                                <Input type="password" placeholder="Enter admin password" {...field} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
