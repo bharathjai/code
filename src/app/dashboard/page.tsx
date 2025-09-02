@@ -19,12 +19,6 @@ import VideoBackground from "@/components/VideoBackground";
 type RoundStatus = 'Not Started' | 'In Progress' | 'Finished';
 type RoundsState = Record<string, RoundStatus>;
 
-const getRoundsStatus = (): RoundsState => {
-    if (typeof window === 'undefined') return {};
-    const stored = localStorage.getItem('borderland-rounds-status');
-    return stored ? JSON.parse(stored) : {};
-};
-
 export default function DashboardPage() {
   const { user, isLoading } = useUser();
   const router = useRouter();
@@ -52,7 +46,11 @@ export default function DashboardPage() {
       }
     }
     
-    // Moved from useState initializer to useEffect
+    const getRoundsStatus = (): RoundsState => {
+        const stored = localStorage.getItem('borderland-rounds-status');
+        return stored ? JSON.parse(stored) : {};
+    };
+
     const handleStorageChange = () => {
         setRoundsStatus(getRoundsStatus());
     };
