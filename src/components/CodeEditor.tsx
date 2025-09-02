@@ -3,6 +3,7 @@
 
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { useToast } from "@/hooks/use-toast";
 
 interface CodeEditorProps {
     value: string;
@@ -60,6 +61,17 @@ const customStyle = {
 };
 
 export default function CodeEditor({ value, onChange, language }: CodeEditorProps) {
+    const { toast } = useToast();
+
+    const handlePaste = (e: React.ClipboardEvent) => {
+        e.preventDefault();
+        toast({
+            variant: "destructive",
+            title: "Action Disabled",
+            description: "Pasting code is not allowed during the contest."
+        })
+    };
+
     return (
         <div className="relative h-full w-full font-code">
             <SyntaxHighlighter
@@ -85,6 +97,7 @@ export default function CodeEditor({ value, onChange, language }: CodeEditorProp
             <textarea
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
+                onPaste={handlePaste}
                 spellCheck="false"
                 className="absolute top-0 left-0 w-full h-full p-4 box-border bg-transparent text-transparent caret-white resize-none border-0 outline-none font-inherit text-sm leading-relaxed"
                 style={{

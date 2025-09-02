@@ -19,29 +19,44 @@ import FocusModeExitDialog from "./FocusModeExitDialog";
 import { Button } from "@/components/ui/button";
 import { PlayCircle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-
+import { useToast } from "@/hooks/use-toast";
+import SecurityWatermark from "@/components/SecurityWatermark";
 
 export default function ProblemPage() {
   const { user, isLoading } = useUser();
   const params = useParams<{ id: string }>();
   const router = useRouter();
+  const { toast } = useToast();
   const focusModeActive = useRef(false);
   const [isExitDialogOpen, setIsExitDialogOpen] = useState(false);
   const [sessionStarted, setSessionStarted] = useState(false);
+  const [showSecurityFlash, setShowSecurityFlash] = useState(false);
 
   const problem = problems.find((p) => p.id === params.id);
 
   const enterFullScreen = async () => {
     try {
-      await document.documentElement.requestFullscreen();
+      if (document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      } else if ((document.documentElement as any).webkitRequestFullscreen) {
+        await (document.documentElement as any).webkitRequestFullscreen();
+      } else if ((document.documentElement as any).msRequestFullscreen) {
+        await (document.documentElement as any).msRequestFullscreen();
+      }
       focusModeActive.current = true;
     } catch (err) {
       console.error("Error attempting to enable full-screen mode:", err);
-      // This is a fallback, but the button should prevent this.
       alert("Could not enter focus mode. Please enable fullscreen permissions.");
       router.push("/dashboard");
     }
   };
+  
+  const triggerSecurityFlash = () => {
+    setShowSecurityFlash(true);
+    setTimeout(() => {
+        setShowSecurityFlash(false);
+    }, 1500); // Show flash for 1.5 seconds
+  }
 
   const handleStartSession = () => {
     if (user?.teamName) {
@@ -78,28 +93,43 @@ export default function ProblemPage() {
     const handleFullscreenChange = () => {
       // document.fullscreenElement will be null if we exited fullscreen
       if (!document.fullscreenElement && focusModeActive.current) {
+        triggerSecurityFlash();
         setIsExitDialogOpen(true);
       }
     };
     
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'hidden' && focusModeActive.current) {
+        triggerSecurityFlash();
         setIsExitDialogOpen(true);
       }
     }
 
+    const disableAction = (e: Event) => {
+        e.preventDefault();
+        toast({
+            variant: "destructive",
+            title: "Action Disabled",
+            description: "Copy/paste is disabled in Focus Mode for security reasons."
+        });
+    }
+
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     document.addEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener('copy', disableAction);
+    document.addEventListener('cut', disableAction);
 
     return () => {
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+      document.removeEventListener('copy', disableAction);
+      document.removeEventListener('cut', disableAction);
       // Ensure we exit fullscreen if the component unmounts for any reason
       if (document.fullscreenElement) {
         document.exitFullscreen();
       }
     };
-  }, [sessionStarted]);
+  }, [sessionStarted, toast]);
 
 
   if (!problem) {
@@ -130,7 +160,7 @@ export default function ProblemPage() {
                     </CardHeader>
                     <CardContent>
                         <p className="text-muted-foreground mb-6">
-                            Once you start, you must remain in full-screen. Exiting will void your attempt. This will use one of your team's remaining attempts.
+                            Once you start, you must remain in full-screen. Exiting will void your attempt and your team name will be recorded. This will use one of your team's remaining attempts.
                         </p>
                         <Button size="lg" onClick={handleStartSession}>
                             <PlayCircle className="mr-2 h-5 w-5" />
@@ -149,6 +179,11 @@ export default function ProblemPage() {
   return (
     <div className="h-screen flex flex-col">
       <Header />
+      {showSecurityFlash && (
+          <div className="fixed inset-0 bg-black z-[200] flex items-center justify-center text-white text-4xl font-bold">
+              Team: {user.teamName}
+          </div>
+      )}
       <FocusModeExitDialog
         isOpen={isExitDialogOpen}
         onConfirm={handleConfirmExit}
@@ -160,7 +195,8 @@ export default function ProblemPage() {
           className="flex-grow w-full border-t"
         >
           <ResizablePanel defaultSize={40}>
-            <div className="h-full overflow-y-auto p-4 md:p-6">
+            <div className="h-full overflow-y-auto p-4 md:p-6 relative">
+              <SecurityWatermark text={user.teamName} />
               <ProblemDetailView problem={problem} />
             </div>
           </ResizablePanel>
