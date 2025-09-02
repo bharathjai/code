@@ -1,13 +1,12 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useEffect, useState, Suspense } from "react";
+import { useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
 import AdminPanel from "@/components/AdminPanel";
 import { problems, getSolvedProblems, getRemainingChances } from "@/lib/mock-data";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Ban, PartyPopper } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import FocusModeTerminated from "./FocusModeTerminated";
@@ -20,13 +19,10 @@ type RoundsState = Record<string, RoundStatus>;
 export default function DashboardContent() {
   const { user, isLoading } = useUser();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [solvedProblems, setSolvedProblems] = useState<string[]>([]);
   const [remainingChances, setRemainingChances] = useState(5);
   const [roundsStatus, setRoundsStatus] = useState<RoundsState>({});
   const [allProblemsSolved, setAllProblemsSolved] = useState(false);
-
-  const terminated = searchParams.get('terminated') === 'true';
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -45,6 +41,7 @@ export default function DashboardContent() {
     }
     
     const getRoundsStatus = (): RoundsState => {
+        if (typeof window === 'undefined') return {};
         const stored = localStorage.getItem('borderland-rounds-status');
         return stored ? JSON.parse(stored) : {};
     };
@@ -84,9 +81,11 @@ export default function DashboardContent() {
 
   return (
     <>
+      <Suspense fallback={null}>
+        <FocusModeTerminated />
+      </Suspense>
       {allProblemsSolved && <ConfettiCannon />}
       <main className="flex-grow container mx-auto p-4 md:p-8">
-        {terminated && <FocusModeTerminated />}
         <h1 className="font-headline text-3xl md:text-4xl font-bold mb-4">
           Welcome, {user.username}!
         </h1>
