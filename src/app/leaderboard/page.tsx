@@ -13,6 +13,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import RoundsSection from "@/components/RoundsSection";
 import VideoBackground from "@/components/VideoBackground";
 
+export const dynamic = 'force-dynamic';
+
 export default function LeaderboardPage() {
     const { user, isLoading } = useUser();
     const router = useRouter();
