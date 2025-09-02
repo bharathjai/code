@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -13,99 +12,110 @@ import { Skeleton } from "@/components/ui/skeleton";
 import RoundsSection from "@/components/RoundsSection";
 import VideoBackground from "@/components/VideoBackground";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export default function LeaderboardPage() {
-    const { user, isLoading } = useUser();
-    const router = useRouter();
-    const [leaderboardData, setLeaderboardData] = useState<LeaderboardEntry[]>([]);
+  const { user, isLoading } = useUser();
+  const router = useRouter();
+  const [leaderboardData, setLeaderboardData] = useState<LeaderboardEntry[]>([]);
 
-    useEffect(() => {
-        if (!isLoading && !user) {
-            router.push("/");
-        }
-    }, [user, isLoading, router]);
-
-    useEffect(() => {
-        const data = getLeaderboard();
-        const sortedData = [...data].sort((a, b) => b.score - a.score);
-        setLeaderboardData(sortedData);
-    }, []); 
-
-
-    if (isLoading || !user) {
-        return (
-            <div className="min-h-screen bg-background">
-                <VideoBackground />
-                <Header />
-                <div className="container mx-auto p-4 max-w-5xl">
-                    <Skeleton className="h-14 w-full mb-8" />
-                    <Skeleton className="h-96 w-full" />
-                </div>
-            </div>
-        );
+  // Redirect if no user
+  useEffect(() => {
+    if (!isLoading && !user) {
+      router.push("/");
     }
+  }, [user, isLoading, router]);
 
-    const getRankColor = (rank: number) => {
-        if (rank === 1) return 'text-yellow-400';
-        if (rank === 2) return 'text-gray-400';
-        if (rank === 3) return 'text-orange-400';
-        return 'text-foreground';
-    };
+  // Load leaderboard once
+  useEffect(() => {
+    const data = getLeaderboard();
+    const sortedData = [...data].sort((a, b) => b.score - a.score);
+    setLeaderboardData(sortedData);
+  }, []);
 
+  if (isLoading || !user) {
     return (
-        <>
+      <div className="min-h-screen bg-background">
         <VideoBackground />
-        <div className="min-h-screen flex flex-col">
+        <Header />
+        <div className="container mx-auto p-4 max-w-5xl">
+          <Skeleton className="h-14 w-full mb-8" />
+          <Skeleton className="h-96 w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  const getRankColor = (rank: number) => {
+    if (rank === 1) return "text-yellow-400";
+    if (rank === 2) return "text-gray-400";
+    if (rank === 3) return "text-orange-400";
+    return "text-foreground";
+  };
+
+  return (
+    <>
+      <VideoBackground />
+      <div className="min-h-screen flex flex-col">
         <Header />
         <main className="flex-grow container mx-auto p-4 md:p-8 max-w-5xl">
-            <div className="flex items-center gap-4 mb-8">
-                <Trophy className="h-10 w-10 text-accent" />
-                <div>
-                    <h1 className="font-headline text-3xl md:text-4xl font-bold">Leaderboard</h1>
-                    <p className="text-muted-foreground">See who is dominating the competition.</p>
-                </div>
+          <div className="flex items-center gap-4 mb-8">
+            <Trophy className="h-10 w-10 text-accent" />
+            <div>
+              <h1 className="font-headline text-3xl md:text-4xl font-bold">Leaderboard</h1>
+              <p className="text-muted-foreground">
+                See who is dominating the competition.
+              </p>
             </div>
-            
-            <Card>
+          </div>
+
+          <Card>
             <CardContent className="p-0">
-                <Table>
+              <Table>
                 <TableHeader>
-                    <TableRow>
+                  <TableRow>
                     <TableHead className="w-[100px] text-center">Rank</TableHead>
                     <TableHead>Team Name</TableHead>
                     <TableHead className="text-right">Score</TableHead>
-                    </TableRow>
+                  </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {leaderboardData.length > 0 ? (
-                        leaderboardData.map((entry, index) => (
-                        <TableRow key={entry.teamName}>
-                            <TableCell className="font-medium text-center">
-                                <span className={`font-bold text-lg ${getRankColor(index + 1)}`}>
-                                    {index + 1}
-                                </span>
-                            </TableCell>
-                            <TableCell className="font-semibold">{entry.teamName}</TableCell>
-                            <TableCell className="text-right font-mono font-bold text-primary">{entry.score}</TableCell>
-                        </TableRow>
-                        ))
-                    ) : (
-                        <TableRow>
-                            <TableCell colSpan={3} className="text-center text-muted-foreground py-8">
-                                No teams have scored any points yet. Be the first!
-                            </TableCell>
-                        </TableRow>
-                    )}
+                  {leaderboardData.length > 0 ? (
+                    leaderboardData.map((entry, index) => (
+                      <TableRow key={entry.teamName}>
+                        <TableCell className="font-medium text-center">
+                          <span
+                            className={`font-bold text-lg ${getRankColor(index + 1)}`}
+                          >
+                            {index + 1}
+                          </span>
+                        </TableCell>
+                        <TableCell className="font-semibold">
+                          {entry.teamName}
+                        </TableCell>
+                        <TableCell className="text-right font-mono font-bold text-primary">
+                          {entry.score}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell
+                        colSpan={3}
+                        className="text-center text-muted-foreground py-8"
+                      >
+                        No teams have scored any points yet. Be the first!
+                      </TableCell>
+                    </TableRow>
+                  )}
                 </TableBody>
-                </Table>
+              </Table>
             </CardContent>
-            </Card>
+          </Card>
 
-            <RoundsSection />
-
+          <RoundsSection />
         </main>
-        </div>
-        </>
-    );
+      </div>
+    </>
+  );
 }
