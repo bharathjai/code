@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -17,21 +18,24 @@ export const dynamic = "force-dynamic";
 export default function LeaderboardPage() {
   const { user, isLoading } = useUser();
   const router = useRouter();
-  const [leaderboardData, setLeaderboardData] = useState<LeaderboardEntry[]>([]);
+  
+  // Fetch and sort data ONLY ONCE during component initialization.
+  // This is the key fix to prevent re-render loops.
+  const [leaderboardData] = useState<LeaderboardEntry[]>(() => {
+    if (typeof window !== 'undefined') {
+        const data = getLeaderboard();
+        return [...data].sort((a, b) => b.score - a.score);
+    }
+    return [];
+  });
 
-  // Redirect if no user
+  // This effect handles user authentication and redirection.
+  // It is now completely separate from the data fetching logic.
   useEffect(() => {
     if (!isLoading && !user) {
       router.push("/");
     }
   }, [user, isLoading, router]);
-
-  // Load leaderboard once
-  useEffect(() => {
-    const data = getLeaderboard();
-    const sortedData = [...data].sort((a, b) => b.score - a.score);
-    setLeaderboardData(sortedData);
-  }, []);
 
   if (isLoading || !user) {
     return (
