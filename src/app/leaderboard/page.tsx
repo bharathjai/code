@@ -10,7 +10,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Trophy } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import RoundsSection from "@/components/RoundsSection";
 import VideoBackground from "@/components/VideoBackground";
 
 export const dynamic = "force-dynamic";
@@ -124,8 +123,6 @@ export default function LeaderboardPage() {
               </Table>
             </CardContent>
           </Card>
-
-          <RoundsSection />
         </main>
       </div>
     </>
