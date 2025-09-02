@@ -5,9 +5,9 @@ import { useEffect, useState, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
 import AdminPanel from "@/components/AdminPanel";
-import { problems, getSolvedProblems, getRemainingChances } from "@/lib/mock-data";
+import { problems, getSolvedProblems } from "@/lib/mock-data";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Ban, PartyPopper } from "lucide-react";
+import { PartyPopper } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import Header from "@/components/Header";
 import VideoBackground from "@/components/VideoBackground";
@@ -22,7 +22,6 @@ export default function DashboardPage() {
   const { user, isLoading } = useUser();
   const router = useRouter();
   const [solvedProblems, setSolvedProblems] = useState<string[]>([]);
-  const [remainingChances, setRemainingChances] = useState(5);
   const [roundsStatus, setRoundsStatus] = useState<RoundsState>({});
   const [allProblemsSolved, setAllProblemsSolved] = useState(false);
 
@@ -36,7 +35,6 @@ export default function DashboardPage() {
     if (user) {
       const solved = getSolvedProblems(user.teamName);
       setSolvedProblems(solved);
-      setRemainingChances(getRemainingChances(user.teamName));
       if (solved.length > 0 && solved.length === problems.length) {
           setAllProblemsSolved(true);
       }
@@ -80,8 +78,6 @@ export default function DashboardPage() {
     );
   }
 
-  const noChancesLeft = remainingChances <= 0;
-
   return (
     <>
       <VideoBackground />
@@ -96,7 +92,7 @@ export default function DashboardPage() {
             Welcome, {user.username}!
             </h1>
             <p className="text-muted-foreground mb-8">
-                The clock is ticking. Choose a problem to begin. You have {remainingChances} chance{remainingChances !== 1 ? 's' : ''} left for Round 4.
+                The clock is ticking. Choose a problem to begin.
             </p>
 
             {user.isAdmin && <AdminPanel onContestStart={handleContestDataChange} />}
@@ -117,19 +113,6 @@ export default function DashboardPage() {
                 </Card>
             )}
 
-            {noChancesLeft && !allProblemsSolved && (
-                <Card className="mb-8 border-destructive bg-destructive/10 max-w-5xl mx-auto">
-                    <CardHeader className="flex-row items-center gap-4">
-                        <Ban className="w-8 h-8 text-destructive" />
-                        <div>
-                            <CardTitle className="text-destructive">No Attempts Left for Round 4</CardTitle>
-                            <CardDescription>
-                                Your team has used all of its attempts for the coding problems.
-                            </CardDescription>
-                        </div>
-                    </CardHeader>
-                </Card>
-            )}
         </main>
       </div>
     </>

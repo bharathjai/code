@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
-import { problems, getRemainingChances, useFocusModeChance } from "@/lib/mock-data";
+import { problems } from "@/lib/mock-data";
 
 import Header from "@/components/Header";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -31,13 +31,6 @@ export default function ProblemPage() {
   const [isExitDialogOpen, setIsExitDialogOpen] = useState(false);
   const [sessionStarted, setSessionStarted] = useState(false);
   const [showSecurityFlash, setShowSecurityFlash] = useState(false);
-  const [remainingChances, setRemainingChances] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (user) {
-      setRemainingChances(getRemainingChances(user.teamName));
-    }
-  }, [user]);
 
   const problem = problems.find((p) => p.id === params.id);
 
@@ -67,7 +60,6 @@ export default function ProblemPage() {
 
   const handleStartSession = () => {
     if (user) {
-      useFocusModeChance(user.teamName);
       setSessionStarted(true);
       enterFullScreen();
     }
@@ -125,12 +117,14 @@ export default function ProblemPage() {
     document.addEventListener("visibilitychange", handleVisibilityChange);
     document.addEventListener('copy', disableAction);
     document.addEventListener('cut', disableAction);
+    document.addEventListener('paste', disableAction);
 
     return () => {
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       document.removeEventListener('copy', disableAction);
       document.removeEventListener('cut', disableAction);
+      document.removeEventListener('paste', disableAction);
       // Ensure we exit fullscreen if the component unmounts for any reason
       if (document.fullscreenElement) {
         document.exitFullscreen();
@@ -143,7 +137,7 @@ export default function ProblemPage() {
     notFound();
   }
 
-  if (isLoading || !user || remainingChances === null) {
+  if (isLoading || !user) {
     return (
       <div className="min-h-screen bg-background">
         <Skeleton className="h-14 w-full" />
@@ -167,15 +161,12 @@ export default function ProblemPage() {
                     </CardHeader>
                     <CardContent>
                         <p className="text-muted-foreground mb-6">
-                           Once you start, you must remain in full-screen. Exiting will void your attempt and will be recorded. This will count as one of your attempts.
+                           Once you start, you must remain in full-screen. Exiting will void your current session and take you to the dashboard.
                         </p>
                         <Button size="lg" onClick={handleStartSession}>
                             <PlayCircle className="mr-2 h-5 w-5" />
                             Start Challenge
                         </Button>
-                         <p className="text-sm text-muted-foreground mt-4">
-                            You have {remainingChances} attempts remaining.
-                        </p>
                     </CardContent>
                 </Card>
             </main>

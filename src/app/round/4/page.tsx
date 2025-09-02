@@ -6,10 +6,10 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useUser } from "@/context/UserContext";
 import Header from "@/components/Header";
-import { problems, getSolvedProblems, getRemainingChances } from "@/lib/mock-data";
+import { problems, getSolvedProblems } from "@/lib/mock-data";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Ban, CheckCircle, Terminal, Lock } from "lucide-react";
+import { CheckCircle, Terminal, Lock } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +19,6 @@ export default function Round4Page() {
   const { user, isLoading } = useUser();
   const router = useRouter();
   const [solvedProblems, setSolvedProblems] = useState<string[]>([]);
-  const [remainingChances, setRemainingChances] = useState(5);
   const [roundStatus, setRoundStatus] = useState<RoundStatus>('Not Started');
   const [isClient, setIsClient] = useState(false);
 
@@ -36,7 +35,6 @@ export default function Round4Page() {
   useEffect(() => {
     if (user && isClient) {
       setSolvedProblems(getSolvedProblems(user.teamName));
-      setRemainingChances(getRemainingChances(user.teamName));
     }
     if (isClient) {
       const getStatus = (): RoundStatus => {
@@ -76,7 +74,6 @@ export default function Round4Page() {
     );
   }
 
-  const noChancesLeft = remainingChances <= 0;
   const roundIsActive = roundStatus === 'In Progress';
 
   if (!roundIsActive) {
@@ -113,27 +110,14 @@ export default function Round4Page() {
         <div className="text-center mb-12">
             <h1 className="font-headline text-4xl font-bold">Round 4: Coding Problems</h1>
             <p className="text-muted-foreground mt-2 max-w-2xl mx-auto">
-                Solve these classic DSA problems to prove your mastery. You have a limited number of attempts for this round.
+                Solve these classic DSA problems to prove your mastery.
             </p>
         </div>
 
-        {noChancesLeft && (
-            <Card className="mb-8 border-destructive bg-destructive/10 max-w-2xl mx-auto">
-                <CardHeader className="flex-row items-center gap-4">
-                    <Ban className="w-8 h-8 text-destructive" />
-                    <div>
-                        <CardTitle className="text-destructive">No Attempts Left</CardTitle>
-                        <CardDescription className="text-destructive/80">
-                            Your team has used all of its attempts for the coding problems.
-                        </CardDescription>
-                    </div>
-                </CardHeader>
-            </Card>
-        )}
         <div className="grid gap-6 md:grid-cols-2 max-w-5xl mx-auto">
             {problems.map((problem) => {
                 const isSolved = solvedProblems.includes(problem.id);
-                const isPlayable = roundIsActive && !isSolved && !noChancesLeft;
+                const isPlayable = roundIsActive && !isSolved;
                 return (
                     <Card key={problem.id} className={cn("flex flex-col transition-all", !isPlayable && "opacity-60")}>
                         <CardHeader>

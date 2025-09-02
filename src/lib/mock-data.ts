@@ -211,39 +211,3 @@ export function markProblemAsSolved(teamName: string, problemId: string) {
     }
     sessionStorage.setItem("borderland-solved", JSON.stringify(tracker));
 }
-
-// Functions for tracking focus mode chances
-const MAX_CHANCES = 5;
-
-type FocusModeTracker = {
-    [teamName: string]: number;
-};
-
-function getFocusModeTracker(): FocusModeTracker {
-    if (typeof window === 'undefined') {
-        return {};
-    }
-    const stored = sessionStorage.getItem("borderland-focus-chances");
-    return stored ? JSON.parse(stored) : {};
-}
-
-function saveFocusModeTracker(tracker: FocusModeTracker) {
-    sessionStorage.setItem("borderland-focus-chances", JSON.stringify(tracker));
-}
-
-export function useFocusModeChance(teamName: string) {
-    if (typeof window === 'undefined') return;
-    const tracker = getFocusModeTracker();
-    if (tracker[teamName] === undefined) {
-        tracker[teamName] = 1;
-    } else {
-        tracker[teamName]++;
-    }
-    saveFocusModeTracker(tracker);
-}
-
-export function getRemainingChances(teamName: string): number {
-    const tracker = getFocusModeTracker();
-    const usedChances = tracker[teamName] || 0;
-    return Math.max(0, MAX_CHANCES - usedChances);
-}
