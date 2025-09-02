@@ -36,6 +36,9 @@ export default function Round4Page() {
     if (user && isClient) {
       setSolvedProblems(getSolvedProblems(user.teamName));
     }
+  }, [user, isClient]);
+
+  useEffect(() => {
     if (isClient) {
       const getStatus = (): RoundStatus => {
         const stored = localStorage.getItem('borderland-rounds-status');
@@ -45,23 +48,24 @@ export default function Round4Page() {
         }
         return 'Not Started';
       };
+      
+      setRoundStatus(getStatus());
 
       const handleStorageChange = () => {
           setRoundStatus(getStatus());
       };
       
       window.addEventListener('storage', handleStorageChange);
-      handleStorageChange(); 
 
       return () => {
           window.removeEventListener('storage', handleStorageChange);
       };
     }
-  }, [user, isClient]);
+  }, [isClient]);
 
   if (isLoading || !user) {
     return (
-        <div className="min-h-screen bg-background">
+        <div className="min-h-screen flex flex-col">
             <Header />
             <div className="container mx-auto p-4 max-w-5xl">
                 <Skeleton className="h-24 w-full mb-8" />
