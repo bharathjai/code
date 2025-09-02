@@ -1,4 +1,6 @@
 
+"use client";
+
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "./ui/card";
 import { Button } from "./ui/button";
@@ -78,8 +80,39 @@ const ParticipantRoundStatus = () => {
 }
 
 
-export default function RoundsSection({ interactive = false, roundsStatus = {} }: RoundsSectionProps) {
+export default function RoundsSection({ interactive = false, roundsStatus: initialRoundsStatus = {} }: RoundsSectionProps) {
   const completionStatus = interactive ? ParticipantRoundStatus() : {};
+  const [roundsStatus, setRoundsStatus] = useState<RoundsState>(initialRoundsStatus);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+    // If not interactive (e.g. on leaderboard), we don't need to check localStorage
+    if (!interactive) return;
+
+    const getStatus = () => {
+        const stored = localStorage.getItem('borderland-rounds-status');
+        if (stored) {
+            setRoundsStatus(JSON.parse(stored));
+        } else {
+             const defaultStatus: RoundsState = {};
+             roundsData.forEach(r => defaultStatus[r.id] = 'Not Started');
+             setRoundsStatus(defaultStatus);
+        }
+    }
+    
+    getStatus();
+    window.addEventListener('storage', getStatus);
+    return () => window.removeEventListener('storage', getStatus);
+
+  }, [interactive]);
+
+
+  if (!isClient && interactive) {
+    // Render a placeholder or nothing on the server to avoid hydration mismatch
+    return null;
+  }
+
 
   return (
     <div className="w-full max-w-5xl mx-auto py-16 px-4 md:px-8">
