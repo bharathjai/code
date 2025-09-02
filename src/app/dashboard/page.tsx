@@ -3,17 +3,14 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import Link from "next/link";
 import { useUser } from "@/context/UserContext";
 import Header from "@/components/Header";
-import CountdownTimer from "@/components/CountdownTimer";
 import AdminPanel from "@/components/AdminPanel";
 import { problems, getSolvedProblems, getRemainingChances } from "@/lib/mock-data";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Ban, CheckCircle, PartyPopper, Terminal } from "lucide-react";
+import { Ban, PartyPopper } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
 import FocusModeTerminated from "./FocusModeTerminated";
 import ConfettiCannon from "@/components/ConfettiCannon";
 import RoundsSection from "@/components/RoundsSection";
@@ -54,6 +51,8 @@ export default function DashboardPage() {
           setAllProblemsSolved(true);
       }
     }
+    
+    // Moved from useState initializer to useEffect
     const handleStorageChange = () => {
         setRoundsStatus(getRoundsStatus());
     };
