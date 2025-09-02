@@ -36,7 +36,7 @@ export type GradeCodeSubmissionInput = z.infer<typeof GradeCodeSubmissionInputSc
  */
 const GradeCodeSubmissionOutputSchema = z.object({
   score: z.number().describe('The score of the code submission (0-100).'),
-  feedback: z.string().describe('Feedback on the code submission.'),
+  feedback: z.string().describe('Feedback on the code submission, explaining which test cases passed or failed.'),
 });
 
 export type GradeCodeSubmissionOutput = z.infer<typeof GradeCodeSubmissionOutputSchema>;
@@ -57,27 +57,28 @@ const gradeCodeSubmissionPrompt = ai.definePrompt({
   name: 'gradeCodeSubmissionPrompt',
   input: {schema: GradeCodeSubmissionInputSchema},
   output: {schema: GradeCodeSubmissionOutputSchema},
-  prompt: `You are an expert code grader.
+  prompt: `You are an expert code grader. Your task is to evaluate a user's code submission against a set of hidden test cases and provide a score and feedback.
 
-You will receive a code submission, the programming language, and an array of test cases with inputs and expected outputs.  The test cases are hidden and should be used to accurately assess the correctness and efficiency of the submitted code. Determine a score between 0 and 100, and return useful feedback to the user.
+Follow these steps precisely:
+1.  **Analyze the Code**: Carefully review the user's submitted code to understand its logic and what it's trying to accomplish.
+2.  **Simulate Execution**: For each test case provided, mentally execute the code with the given input.
+3.  **Compare Output**: Compare the simulated output of the code with the 'expectedOutput' for that test case.
+4.  **Calculate Score**: The score is the percentage of test cases that pass. For example, if 8 out of 10 test cases pass, the score is 80. If all test cases pass, the score is 100.
+5.  **Generate Feedback**: Provide clear feedback. Explain why the code works or doesn't work. Mention which specific test cases failed and why, if possible. If the code is perfect, congratulate the user.
 
-Code:
+**Code Submission:**
 \`\`\`{{{language}}}
-{{{code}}}\`\`\`
+{{{code}}}
+\`\`\`
 
-Test Cases:
+**Test Cases:**
 {{#each testCases}}
-Input:
-\`\`\`
-{{{this.input}}}
-\`\`\`
-Expected Output:
-\`\`\`
-{{{this.expectedOutput}}}
-\`\`\`
+- **Test Case {{add @index 1}}:**
+  - Input: \`{{{this.input}}}\`
+  - Expected Output: \`{{{this.expectedOutput}}}\`
 {{/each}}
 
-Score:`, // Handlebars syntax
+Evaluate the submission based on the rules above and return the score and detailed feedback.`,
 });
 
 /**
