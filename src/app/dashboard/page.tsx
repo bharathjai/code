@@ -39,23 +39,27 @@ export default function DashboardPage() {
           setAllProblemsSolved(true);
       }
     }
-    
+  }, [user]);
+
+  useEffect(() => {
     const getRoundsStatus = (): RoundsState => {
         const stored = localStorage.getItem('borderland-rounds-status');
         return stored ? JSON.parse(stored) : {};
     };
+
+    // Set initial state once on mount
+    setRoundsStatus(getRoundsStatus());
 
     const handleStorageChange = () => {
         setRoundsStatus(getRoundsStatus());
     };
 
     window.addEventListener('storage', handleStorageChange);
-    handleStorageChange(); 
 
     return () => {
         window.removeEventListener('storage', handleStorageChange);
     };
-  }, [user]);
+  }, []);
 
   const handleContestDataChange = (newStatus: RoundsState) => {
     setRoundsStatus(newStatus);
