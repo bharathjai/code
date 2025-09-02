@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
-import { problems, useFocusModeChance, getRemainingChances } from "@/lib/mock-data";
+import { problems, getRemainingChances } from "@/lib/mock-data";
 
 import Header from "@/components/Header";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -59,9 +59,6 @@ export default function ProblemPage() {
   }
 
   const handleStartSession = () => {
-    if (user?.teamName) {
-        useFocusModeChance(user.teamName);
-    }
     setSessionStarted(true);
     enterFullScreen();
   }
@@ -160,7 +157,7 @@ export default function ProblemPage() {
                     </CardHeader>
                     <CardContent>
                         <p className="text-muted-foreground mb-6">
-                            Once you start, you must remain in full-screen. Exiting will void your attempt and your team name will be recorded. This will use one of your team's remaining attempts.
+                            Once you start, you must remain in full-screen. Exiting will void your attempt and your team name will be recorded. An attempt is only used when you submit code.
                         </p>
                         <Button size="lg" onClick={handleStartSession}>
                             <PlayCircle className="mr-2 h-5 w-5" />
@@ -178,6 +175,7 @@ export default function ProblemPage() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
+      <Header />
       {showSecurityFlash && (
           <div className="fixed inset-0 bg-black z-[200] flex items-center justify-center text-white text-4xl font-bold">
               Team: {user.teamName}
