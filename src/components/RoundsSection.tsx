@@ -59,9 +59,14 @@ interface RoundsSectionProps {
 const ParticipantRoundStatus = () => {
     const { user } = useUser();
     const [completionStatus, setCompletionStatus] = useState<Record<string, boolean>>({});
+    const [isClient, setIsClient] = useState(false);
 
     useEffect(() => {
-        if (user) {
+        setIsClient(true);
+    }, []);
+
+    useEffect(() => {
+        if (user && isClient) {
             const r1Complete = getRound1CompletedTeams().includes(user.teamName);
             const r2Complete = isRound2Finished(user.teamName);
             const r3Complete = isRound3Finished(user.teamName);
@@ -74,7 +79,7 @@ const ParticipantRoundStatus = () => {
                 'round-4': r4Complete,
             });
         }
-    }, [user]);
+    }, [user, isClient]);
 
     return completionStatus;
 }
@@ -87,30 +92,29 @@ export default function RoundsSection({ interactive = false, roundsStatus: initi
 
   useEffect(() => {
     setIsClient(true);
-    // If not interactive (e.g. on leaderboard), we don't need to check localStorage
-    if (!interactive) return;
-
-    const getStatus = () => {
-        const stored = localStorage.getItem('borderland-rounds-status');
-        if (stored) {
-            setRoundsStatus(JSON.parse(stored));
-        } else {
-             const defaultStatus: RoundsState = {};
-             roundsData.forEach(r => defaultStatus[r.id] = 'Not Started');
-             setRoundsStatus(defaultStatus);
+    if (interactive) {
+        const getStatus = () => {
+            const stored = localStorage.getItem('borderland-rounds-status');
+            if (stored) {
+                setRoundsStatus(JSON.parse(stored));
+            } else {
+                 const defaultStatus: RoundsState = {};
+                 roundsData.forEach(r => defaultStatus[r.id] = 'Not Started');
+                 setRoundsStatus(defaultStatus);
+            }
         }
+        
+        getStatus();
+        window.addEventListener('storage', getStatus);
+        return () => window.removeEventListener('storage', getStatus);
+    } else {
+        setRoundsStatus(initialRoundsStatus);
     }
-    
-    getStatus();
-    window.addEventListener('storage', getStatus);
-    return () => window.removeEventListener('storage', getStatus);
-
-  }, [interactive]);
+  }, [interactive, initialRoundsStatus]);
 
 
-  if (!isClient && interactive) {
-    // Render a placeholder or nothing on the server to avoid hydration mismatch
-    return null;
+  if (!isClient) {
+    return null; // Render nothing on the server to avoid hydration mismatch
   }
 
 

@@ -43,7 +43,6 @@ export default function DashboardPage() {
     }
     
     const getRoundsStatus = (): RoundsState => {
-        if (typeof window === 'undefined') return {};
         const stored = localStorage.getItem('borderland-rounds-status');
         return stored ? JSON.parse(stored) : {};
     };

@@ -15,22 +15,17 @@ import { cn } from "@/lib/utils";
 
 type RoundStatus = 'Not Started' | 'In Progress' | 'Finished';
 
-const getRoundStatus = (): RoundStatus => {
-    if (typeof window === 'undefined') return 'Not Started';
-    const stored = localStorage.getItem('borderland-rounds-status');
-    if (stored) {
-        const statuses = JSON.parse(stored);
-        return statuses['round-4'] || 'Not Started';
-    }
-    return 'Not Started';
-};
-
 export default function Round4Page() {
   const { user, isLoading } = useUser();
   const router = useRouter();
   const [solvedProblems, setSolvedProblems] = useState<string[]>([]);
   const [remainingChances, setRemainingChances] = useState(5);
   const [roundStatus, setRoundStatus] = useState<RoundStatus>('Not Started');
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -39,21 +34,32 @@ export default function Round4Page() {
   }, [user, isLoading, router]);
 
   useEffect(() => {
-    if (user) {
+    if (user && isClient) {
       setSolvedProblems(getSolvedProblems(user.teamName));
       setRemainingChances(getRemainingChances(user.teamName));
     }
-    const handleStorageChange = () => {
-        setRoundStatus(getRoundStatus());
-    };
+    if (isClient) {
+      const getStatus = (): RoundStatus => {
+        const stored = localStorage.getItem('borderland-rounds-status');
+        if (stored) {
+            const statuses = JSON.parse(stored);
+            return statuses['round-4'] || 'Not Started';
+        }
+        return 'Not Started';
+      };
 
-    window.addEventListener('storage', handleStorageChange);
-    handleStorageChange(); 
+      const handleStorageChange = () => {
+          setRoundStatus(getStatus());
+      };
+      
+      window.addEventListener('storage', handleStorageChange);
+      handleStorageChange(); 
 
-    return () => {
-        window.removeEventListener('storage', handleStorageChange);
-    };
-  }, [user]);
+      return () => {
+          window.removeEventListener('storage', handleStorageChange);
+      };
+    }
+  }, [user, isClient]);
 
   if (isLoading || !user) {
     return (

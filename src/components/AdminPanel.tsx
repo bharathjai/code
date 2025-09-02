@@ -24,35 +24,30 @@ type RoundsState = Record<string, RoundStatus>;
 
 const ROUND_IDS = ["round-1", "round-2", "round-3", "round-4"];
 
-const getInitialState = (): RoundsState => {
-    if (typeof window === 'undefined') {
-        const initialState: RoundsState = {};
-        ROUND_IDS.forEach(id => initialState[id] = 'Not Started');
-        return initialState;
-    }
-    const storedState = localStorage.getItem('borderland-rounds-status');
-    if (storedState) {
-        return JSON.parse(storedState);
-    }
+const createInitialState = (): RoundsState => {
     const initialState: RoundsState = {};
     ROUND_IDS.forEach(id => initialState[id] = 'Not Started');
     return initialState;
-};
+}
 
 export default function AdminPanel({ onContestStart }: { onContestStart: (rounds: RoundsState) => void }) {
-    const [rounds, setRounds] = useState<RoundsState>(getInitialState);
+    const [rounds, setRounds] = useState<RoundsState>(createInitialState);
     const { toast } = useToast();
 
      useEffect(() => {
-        const handleStorageChange = () => {
-            const storedState = localStorage.getItem('borderland-rounds-status');
+        const getStoredState = () => {
+             const storedState = localStorage.getItem('borderland-rounds-status');
              if (storedState) {
                 setRounds(JSON.parse(storedState));
             }
+        }
+        getStoredState();
+
+        const handleStorageChange = () => {
+           getStoredState();
         };
 
         window.addEventListener('storage', handleStorageChange);
-        handleStorageChange();
 
         return () => {
             window.removeEventListener('storage', handleStorageChange);
@@ -62,7 +57,7 @@ export default function AdminPanel({ onContestStart }: { onContestStart: (rounds
     const updateRoundStatus = (roundId: string, status: RoundStatus) => {
         const newRoundsState = { ...rounds, [roundId]: status };
         localStorage.setItem('borderland-rounds-status', JSON.stringify(newRoundsState));
-        window.dispatchEvent(new Event("storage"));
+        setRounds(newRoundsState); // Update local state immediately
         onContestStart(newRoundsState); // Notify parent component of change
         
         toast({
@@ -84,7 +79,13 @@ export default function AdminPanel({ onContestStart }: { onContestStart: (rounds
                 sessionStorage.removeItem(key);
             }
         });
-        window.location.reload();
+        // Reset rounds status in state and storage
+        const initial = createInitialState();
+        localStorage.setItem('borderland-rounds-status', JSON.stringify(initial));
+        setRounds(initial);
+        onContestStart(initial);
+
+        window.location.reload(); // Force a reload to clear all state
         toast({
             title: "Data Cleared",
             description: "All participant and contest data has been reset.",
