@@ -99,7 +99,7 @@ export default function CodeEditor({ value, onChange, language }: CodeEditorProp
                 onChange={(e) => onChange(e.target.value)}
                 onPaste={handlePaste}
                 spellCheck="false"
-                className="absolute top-0 left-0 w-full h-full box-border bg-transparent text-transparent caret-white resize-none border-0 outline-none font-inherit text-sm leading-relaxed p-4 pl-[3.75rem]"
+                className="absolute top-0 left-0 w-full h-full box-border bg-transparent text-transparent caret-white resize-none border-0 outline-none font-inherit text-sm leading-relaxed p-0 pl-[4.5rem] pr-4 py-4"
                 style={{
                      lineHeight: '1.5',
                      fontSize: '14px',
