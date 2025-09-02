@@ -73,7 +73,7 @@ export default function CodeEditor({ value, onChange, language }: CodeEditorProp
     };
 
     return (
-        <div className="relative h-full w-full font-code text-sm" style={{ lineHeight: '1.5', fontSize: '14px' }}>
+        <div className="relative h-full w-full font-code" style={{ fontSize: '14px', lineHeight: '1.5' }}>
             <SyntaxHighlighter
                 language={language}
                 style={customStyle}
@@ -86,8 +86,6 @@ export default function CodeEditor({ value, onChange, language }: CodeEditorProp
                     border: 'none',
                     borderRadius: 0,
                     fontFamily: "var(--font-code)",
-                    fontSize: '14px',
-                    lineHeight: '1.5'
                 }}
                  codeTagProps={{
                     style: {
@@ -97,18 +95,20 @@ export default function CodeEditor({ value, onChange, language }: CodeEditorProp
                     },
                   }}
             >
-                {value}
+                {value || ' '}
             </SyntaxHighlighter>
             <textarea
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 onPaste={handlePaste}
                 spellCheck="false"
-                className="absolute top-0 left-0 h-full w-full box-border resize-none border-0 bg-transparent p-4 pl-[4.5rem] font-inherit text-transparent caret-white outline-none"
+                className="absolute top-0 left-0 h-full w-full resize-none border-0 bg-transparent font-code text-transparent caret-white outline-none"
                 style={{
-                     fontFamily: "var(--font-code)",
-                     fontSize: '14px',
-                     lineHeight: '1.5'
+                    padding: '1rem',
+                    paddingLeft: '3.75rem',
+                    fontSize: 'inherit',
+                    lineHeight: 'inherit',
+                    fontFamily: 'inherit'
                 }}
             />
         </div>
