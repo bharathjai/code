@@ -51,8 +51,8 @@ export default function DashboardPage() {
   const [solvedProblems, setSolvedProblems] = useState<string[]>([]);
   const [allProblemsSolved, setAllProblemsSolved] = useState(false);
   
-  // Lifted state for centralized round control, initialized from localStorage
-  const [roundsStatus, setRoundsStatus] = useState<RoundsState>(getRoundsStatusFromStorage());
+  // Dummy state and setter for admin panel to clear storage
+  const [roundsStatus, setRoundsStatus] = useState<RoundsState>({});
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -69,24 +69,6 @@ export default function DashboardPage() {
       }
     }
   }, [user]);
-
-  // Effect to listen for changes from other tabs/windows (e.g., admin changes)
-  useEffect(() => {
-      const handleStorageChange = (event: StorageEvent) => {
-          if (event.key === ROUNDS_STATUS_KEY) {
-              setRoundsStatus(getRoundsStatusFromStorage());
-          }
-      };
-      
-      window.addEventListener('storage', handleStorageChange);
-      
-      // Set initial state on mount in case it has changed since initial load
-      setRoundsStatus(getRoundsStatusFromStorage());
-
-      return () => {
-          window.removeEventListener('storage', handleStorageChange);
-      };
-  }, []);
 
   if (isLoading || !user) {
     return (
@@ -124,13 +106,11 @@ export default function DashboardPage() {
 
             {user.isAdmin && (
                 <AdminPanel 
-                    rounds={roundsStatus} 
                     setRounds={setRoundsStatus}
-                    createInitialState={createInitialState}
                 />
             )}
 
-            <RoundsSection interactive={true} roundsStatus={roundsStatus} />
+            <RoundsSection interactive={true} />
             
             {allProblemsSolved && (
                 <Card className="mb-8 border-green-500 bg-green-500/10">

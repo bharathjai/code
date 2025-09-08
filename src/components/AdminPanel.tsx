@@ -1,10 +1,10 @@
 
 "use client";
 
-import { useState, Dispatch, SetStateAction } from 'react';
+import { Dispatch, SetStateAction } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
 import { Button } from './ui/button';
-import { PlayCircle, Settings, Trash2, StopCircle } from 'lucide-react';
+import { Settings, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
   AlertDialog,
@@ -17,37 +17,24 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { cn } from '@/lib/utils';
 import type { RoundsState } from '@/app/dashboard/page';
 
-type RoundStatus = 'Not Started' | 'In Progress' | 'Finished';
-
-const ROUND_IDS = ["round-1", "round-2", "round-3", "round-4"];
 const ROUNDS_STATUS_KEY = 'borderland-rounds-status';
 
-
-interface AdminPanelProps {
-    rounds: RoundsState;
-    setRounds: Dispatch<SetStateAction<RoundsState>>;
-    createInitialState: () => RoundsState;
+const createInitialState = (): RoundsState => {
+    const initialState: RoundsState = {};
+    const ROUND_IDS = ["round-1", "round-2", "round-3", "round-4"];
+    ROUND_IDS.forEach(id => initialState[id] = 'Not Started');
+    return initialState;
 }
 
-export default function AdminPanel({ rounds, setRounds, createInitialState }: AdminPanelProps) {
-    const { toast } = useToast();
 
-    const updateRoundStatus = (roundId: string, status: RoundStatus) => {
-        const newRoundsState = { ...rounds, [roundId]: status };
-        setRounds(newRoundsState);
-        
-        // Persist the entire state to localStorage
-        localStorage.setItem(ROUNDS_STATUS_KEY, JSON.stringify(newRoundsState));
-        
-        toast({
-            title: `Round ${roundId.split('-')[1]} Updated`,
-            description: `Status changed to: ${status}`,
-            className: status === 'In Progress' ? "bg-green-500 text-white" : "bg-primary text-primary-foreground",
-        })
-    };
+export default function AdminPanel({
+    setRounds
+}: {
+    setRounds: Dispatch<SetStateAction<RoundsState>>;
+}) {
+    const { toast } = useToast();
 
     const handleClearData = () => {
         // Clear all relevant storage keys
@@ -79,44 +66,11 @@ export default function AdminPanel({ rounds, setRounds, createInitialState }: Ad
                 <Settings className="h-8 w-8 text-primary" />
                 <div>
                     <CardTitle>Admin Panel</CardTitle>
-                    <CardDescription>Manage individual rounds of the contest for all participants.</CardDescription>
+                    <CardDescription>Manage the contest for all participants.</CardDescription>
                 </div>
             </CardHeader>
-            <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {ROUND_IDS.map((roundId, index) => (
-                        <div key={roundId} className="p-4 bg-background/50 rounded-lg border">
-                            <h4 className="font-bold text-lg mb-2">Round {index + 1}</h4>
-                            <p className="text-sm text-muted-foreground mb-4">
-                                Current status: 
-                                <span className={cn(
-                                    "font-semibold",
-                                    rounds[roundId] === 'In Progress' && 'text-green-400',
-                                    rounds[roundId] === 'Finished' && 'text-destructive',
-                                )}> {rounds[roundId]}</span>
-                            </p>
-                            <div className="flex gap-2">
-                                <Button 
-                                    size="sm"
-                                    onClick={() => updateRoundStatus(roundId, 'In Progress')}
-                                    disabled={rounds[roundId] === 'In Progress'}
-                                    className="w-full bg-green-600 hover:bg-green-700"
-                                >
-                                    <PlayCircle className="mr-2 h-4 w-4" /> Start
-                                </Button>
-                                <Button 
-                                    size="sm"
-                                    variant="destructive"
-                                    onClick={() => updateRoundStatus(roundId, 'Finished')}
-                                    disabled={rounds[roundId] === 'Finished' || rounds[roundId] === 'Not Started'}
-                                    className="w-full"
-                                >
-                                    <StopCircle className="mr-2 h-4 w-4" /> End
-                                </Button>
-                            </div>
-                        </div>
-                    ))}
-                </div>
+            <CardContent>
+                <p className="text-sm text-muted-foreground">The "Reset Contest Data" button will clear all team registrations, scores, and round completion data from the browser's storage. This action is irreversible.</p>
             </CardContent>
             <CardFooter>
                  <AlertDialog>

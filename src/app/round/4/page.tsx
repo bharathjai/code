@@ -9,17 +9,14 @@ import Header from "@/components/Header";
 import { problems, getSolvedProblems } from "@/lib/mock-data";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Terminal, Lock } from "lucide-react";
+import { CheckCircle, Terminal } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-
-type RoundStatus = 'Not Started' | 'In Progress' | 'Finished';
 
 export default function Round4Page() {
   const { user, isLoading } = useUser();
   const router = useRouter();
   const [solvedProblems, setSolvedProblems] = useState<string[]>([]);
-  const [roundStatus, setRoundStatus] = useState<RoundStatus>('Not Started');
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -38,31 +35,6 @@ export default function Round4Page() {
     }
   }, [user, isClient]);
 
-  useEffect(() => {
-    if (isClient) {
-      const getStatus = (): RoundStatus => {
-        const stored = localStorage.getItem('borderland-rounds-status');
-        if (stored) {
-            const statuses = JSON.parse(stored);
-            return statuses['round-4'] || 'Not Started';
-        }
-        return 'Not Started';
-      };
-      
-      setRoundStatus(getStatus());
-
-      const handleStorageChange = () => {
-          setRoundStatus(getStatus());
-      };
-      
-      window.addEventListener('storage', handleStorageChange);
-
-      return () => {
-          window.removeEventListener('storage', handleStorageChange);
-      };
-    }
-  }, [isClient]);
-
   if (isLoading || !user) {
     return (
         <div className="min-h-screen flex flex-col">
@@ -76,35 +48,6 @@ export default function Round4Page() {
             </div>
       </div>
     );
-  }
-
-  const roundIsActive = roundStatus === 'In Progress';
-
-  if (!roundIsActive) {
-      return (
-          <div className="min-h-screen flex flex-col">
-              <Header />
-              <main className="flex-grow container mx-auto p-4 md:p-8 flex items-center justify-center">
-                   <Card className="max-w-md text-center">
-                        <CardHeader>
-                            <CardTitle className="font-headline text-3xl">Round 4: Coding Problems</CardTitle>
-                            <CardDescription>This round is not active yet.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-muted-foreground mb-6">
-                                Please wait for the admin to start this round.
-                            </p>
-                            <Lock className="h-12 w-12 text-primary mx-auto" />
-                        </CardContent>
-                        <CardFooter>
-                            <Button onClick={() => router.push('/dashboard')} className="w-full">
-                                Back to Dashboard
-                            </Button>
-                        </CardFooter>
-                   </Card>
-              </main>
-          </div>
-      )
   }
 
   return (
@@ -121,9 +64,8 @@ export default function Round4Page() {
         <div className="grid gap-6 md:grid-cols-2 max-w-5xl mx-auto">
             {problems.map((problem) => {
                 const isSolved = solvedProblems.includes(problem.id);
-                const isPlayable = roundIsActive && !isSolved;
                 return (
-                    <Card key={problem.id} className={cn("flex flex-col transition-all", !isPlayable && "opacity-60")}>
+                    <Card key={problem.id} className={cn("flex flex-col transition-all", isSolved && "opacity-60")}>
                         <CardHeader>
                             <CardTitle>{problem.title}</CardTitle>
                             <CardDescription>{problem.difficulty} - {problem.points} Points</CardDescription>
@@ -137,7 +79,7 @@ export default function Round4Page() {
                             )}
                         </CardContent>
                         <CardFooter>
-                            <Button asChild className="w-full" disabled={!isPlayable}>
+                            <Button asChild className="w-full" disabled={isSolved}>
                                 <Link href={`/problem/${problem.id}`}>
                                     <Terminal className="mr-2 h-4 w-4" />
                                     {isSolved ? "Solved" : "Solve Problem"}

@@ -51,7 +51,6 @@ const roundsData = [
 
 interface RoundsSectionProps {
     interactive?: boolean;
-    roundsStatus: RoundsState;
 }
 
 const ParticipantRoundStatus = () => {
@@ -83,12 +82,8 @@ const ParticipantRoundStatus = () => {
 }
 
 
-export default function RoundsSection({ interactive = false, roundsStatus = {} }: RoundsSectionProps) {
+export default function RoundsSection({ interactive = false }: RoundsSectionProps) {
   const completionStatus = interactive ? ParticipantRoundStatus() : {};
-  
-  if (!interactive && Object.keys(roundsStatus).length === 0) {
-      return null;
-  }
 
   return (
     <div className="w-full max-w-5xl mx-auto py-16 px-4 md:px-8">
@@ -100,14 +95,8 @@ export default function RoundsSection({ interactive = false, roundsStatus = {} }
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {roundsData.map((round) => {
-          const adminStatus = roundsStatus[round.id] || 'Not Started';
           const participantFinished = completionStatus[round.id] || false;
-          
-          const isPlayable = interactive && adminStatus === 'In Progress' && !participantFinished;
-          const isAdminFinished = adminStatus === 'Finished';
-          const cardIsFinished = isAdminFinished || participantFinished;
-          const cardIsLocked = adminStatus === 'Not Started' || (cardIsFinished && !isPlayable);
-
+          const isPlayable = !participantFinished;
 
           return (
             <Card
@@ -116,7 +105,7 @@ export default function RoundsSection({ interactive = false, roundsStatus = {} }
                 "bg-card/80 backdrop-blur-sm border-primary/20 rounded-xl overflow-hidden group transition-all duration-300 ease-in-out transform flex flex-col",
                 isPlayable && "hover:-translate-y-1 hover:shadow-xl",
                 isPlayable && round.glowColor,
-                cardIsLocked && "opacity-60 cursor-not-allowed"
+                !isPlayable && "opacity-60 cursor-not-allowed"
               )}
             >
                 <CardHeader className="flex-row items-start gap-4">
@@ -132,22 +121,17 @@ export default function RoundsSection({ interactive = false, roundsStatus = {} }
                 </CardContent>
                 <CardFooter className="bg-card/50 p-4">
                     {!interactive ? null :
-                     cardIsFinished ? (
+                     participantFinished ? (
                       <Button variant="secondary" disabled className="w-full bg-green-500/10 border-green-500/20 text-green-400">
                         <CircleCheck className="mr-2 h-4 w-4" />
                         Finished
                       </Button>
-                    ) : isPlayable ? (
+                    ) : (
                       <Button asChild className="w-full font-bold">
                          <Link href={round.href}>
                             {round.href.startsWith("/round/4") ? "View Problems" : "Start Challenge"}
                             <ArrowRight className="ml-2 h-4 w-4"/>
                          </Link>
-                      </Button>
-                    ) : (
-                      <Button variant="secondary" disabled className="w-full">
-                        <Lock className="mr-2 h-4 w-4" />
-                        Not Started
                       </Button>
                     )}
                 </CardFooter>
