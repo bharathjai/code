@@ -12,6 +12,8 @@ import { isRound2Finished } from "@/lib/round-2-games";
 import { isRound3Finished } from "@/lib/tree-game-data";
 import { getSolvedProblems, problems } from "@/lib/mock-data";
 import { useEffect, useState } from "react";
+import { doc, onSnapshot } from "firebase/firestore";
+import { firestore } from "@/lib/firebase";
 
 const roundsData = [
   {
@@ -58,21 +60,24 @@ const useParticipantRoundStatus = () => {
 
     useEffect(() => {
         if (user) {
-            const fetchStatus = async () => {
-                const r1Complete = await getRound1CompletedTeams(user.teamName);
-                const r2Complete = await isRound2Finished(user.teamName);
-                const r3Complete = await isRound3Finished(user.teamName);
-                const solvedR4 = await getSolvedProblems(user.teamName);
-                const r4Complete = solvedR4.length === problems.length;
-
-                setCompletionStatus({
-                    'round-1': r1Complete,
-                    'round-2': r2Complete,
-                    'round-3': r3Complete,
-                    'round-4': r4Complete,
-                });
-            };
-            fetchStatus();
+            const progressDocRef = doc(firestore, "progress", user.teamName);
+            const unsubscribe = onSnapshot(progressDocRef, (doc) => {
+                if (doc.exists()) {
+                    const data = doc.data();
+                    const r1Complete = data.round1Completed || false;
+                    const r2Complete = data.round2Games ? Object.keys(data.round2Games).length >= 5 : false;
+                    const r3Complete = data.round3Puzzles ? Object.keys(data.round3Puzzles).length >= 5 : false;
+                    const r4Complete = data.solvedProblems ? Object.keys(data.solvedProblems).length >= problems.length : false;
+                    
+                    setCompletionStatus({
+                        'round-1': r1Complete,
+                        'round-2': r2Complete,
+                        'round-3': r3Complete,
+                        'round-4': r4Complete,
+                    });
+                }
+            });
+            return () => unsubscribe();
         }
     }, [user]);
 

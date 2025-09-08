@@ -14,11 +14,12 @@ import VideoBackground from "@/components/VideoBackground";
 import FocusModeTerminated from "./FocusModeTerminated";
 import ConfettiCannon from "@/components/ConfettiCannon";
 import RoundsSection from "@/components/RoundsSection";
+import { onSnapshot, doc } from "firebase/firestore";
+import { firestore } from "@/lib/firebase";
 
 export default function DashboardPage() {
   const { user, isLoading } = useUser();
   const router = useRouter();
-  const [solvedProblems, setSolvedProblems] = useState<string[]>([]);
   const [allProblemsSolved, setAllProblemsSolved] = useState(false);
   
   useEffect(() => {
@@ -29,14 +30,19 @@ export default function DashboardPage() {
   
   useEffect(() => {
     if (user) {
-      const fetchSolved = async () => {
-        const solved = await getSolvedProblems(user.teamName);
-        setSolvedProblems(solved);
-        if (solved.length > 0 && solved.length === problems.length) {
-            setAllProblemsSolved(true);
-        }
-      }
-      fetchSolved();
+        const progressDocRef = doc(firestore, "progress", user.teamName);
+        const unsubscribe = onSnapshot(progressDocRef, (doc) => {
+            if (doc.exists()) {
+                const data = doc.data();
+                const solvedCount = data.solvedProblems ? Object.keys(data.solvedProblems).length : 0;
+                if (solvedCount > 0 && solvedCount === problems.length) {
+                    setAllProblemsSolved(true);
+                } else {
+                    setAllProblemsSolved(false);
+                }
+            }
+        });
+        return () => unsubscribe();
     }
   }, [user]);
 
