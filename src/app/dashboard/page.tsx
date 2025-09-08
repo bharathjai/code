@@ -19,12 +19,30 @@ type RoundStatus = 'Not Started' | 'In Progress' | 'Finished';
 export type RoundsState = Record<string, RoundStatus>;
 
 const ROUND_IDS = ["round-1", "round-2", "round-3", "round-4"];
+const ROUNDS_STATUS_KEY = 'borderland-rounds-status';
 
 const createInitialState = (): RoundsState => {
     const initialState: RoundsState = {};
     ROUND_IDS.forEach(id => initialState[id] = 'Not Started');
     return initialState;
 }
+
+const getRoundsStatusFromStorage = (): RoundsState => {
+    if (typeof window === 'undefined') return createInitialState();
+    const stored = localStorage.getItem(ROUNDS_STATUS_KEY);
+    try {
+        if (stored) {
+            const parsed = JSON.parse(stored);
+            // Basic validation to ensure it has the expected shape
+            if (ROUND_IDS.every(id => id in parsed)) {
+                return parsed;
+            }
+        }
+    } catch (e) {
+        console.error("Failed to parse rounds status from localStorage", e);
+    }
+    return createInitialState();
+};
 
 
 export default function DashboardPage() {
@@ -33,8 +51,8 @@ export default function DashboardPage() {
   const [solvedProblems, setSolvedProblems] = useState<string[]>([]);
   const [allProblemsSolved, setAllProblemsSolved] = useState(false);
   
-  // Lifted state for centralized round control
-  const [roundsStatus, setRoundsStatus] = useState<RoundsState>(createInitialState());
+  // Lifted state for centralized round control, initialized from localStorage
+  const [roundsStatus, setRoundsStatus] = useState<RoundsState>(getRoundsStatusFromStorage());
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -51,6 +69,24 @@ export default function DashboardPage() {
       }
     }
   }, [user]);
+
+  // Effect to listen for changes from other tabs/windows (e.g., admin changes)
+  useEffect(() => {
+      const handleStorageChange = (event: StorageEvent) => {
+          if (event.key === ROUNDS_STATUS_KEY) {
+              setRoundsStatus(getRoundsStatusFromStorage());
+          }
+      };
+      
+      window.addEventListener('storage', handleStorageChange);
+      
+      // Set initial state on mount in case it has changed since initial load
+      setRoundsStatus(getRoundsStatusFromStorage());
+
+      return () => {
+          window.removeEventListener('storage', handleStorageChange);
+      };
+  }, []);
 
   if (isLoading || !user) {
     return (

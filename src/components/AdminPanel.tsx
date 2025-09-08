@@ -23,6 +23,8 @@ import type { RoundsState } from '@/app/dashboard/page';
 type RoundStatus = 'Not Started' | 'In Progress' | 'Finished';
 
 const ROUND_IDS = ["round-1", "round-2", "round-3", "round-4"];
+const ROUNDS_STATUS_KEY = 'borderland-rounds-status';
+
 
 interface AdminPanelProps {
     rounds: RoundsState;
@@ -34,7 +36,11 @@ export default function AdminPanel({ rounds, setRounds, createInitialState }: Ad
     const { toast } = useToast();
 
     const updateRoundStatus = (roundId: string, status: RoundStatus) => {
-        setRounds(prevRounds => ({ ...prevRounds, [roundId]: status }));
+        const newRoundsState = { ...rounds, [roundId]: status };
+        setRounds(newRoundsState);
+        
+        // Persist the entire state to localStorage
+        localStorage.setItem(ROUNDS_STATUS_KEY, JSON.stringify(newRoundsState));
         
         toast({
             title: `Round ${roundId.split('-')[1]} Updated`,
@@ -56,10 +62,11 @@ export default function AdminPanel({ rounds, setRounds, createInitialState }: Ad
             }
         });
         
-        setRounds(createInitialState());
+        const initialState = createInitialState();
+        setRounds(initialState);
+        localStorage.setItem(ROUNDS_STATUS_KEY, JSON.stringify(initialState));
 
-        // We can't reload the whole page, but we can reset the state
-        // and tell the admin to inform participants if needed.
+
         toast({
             title: "Contest Data Cleared",
             description: "All participant progress has been reset.",
