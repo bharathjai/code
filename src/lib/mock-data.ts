@@ -25,7 +25,7 @@ export const problems: Problem[] = [
     title: 'Two Sum',
     difficulty: 'Easy',
     statement:
-      'Given an array of integers `nums` and an integer `target`, return indices of the two numbers such that they add up to `target`.\\n\\nYou may assume that each input would have exactly one solution, and you may not use the same element twice.\\n\\nYou can return the answer in any order.',
+      'Given an array of integers `nums` and an integer `target`, return indices of the two numbers such that they add up to `target`.\n\nYou may assume that each input would have exactly one solution, and you may not use the same element twice.\n\nYou can return the answer in any order.',
     inputFormat: 'An array of integers `nums` and an integer `target`.',
     outputFormat: 'An array of two integers representing the indices.',
     sampleCases: [
@@ -43,38 +43,6 @@ export const problems: Problem[] = [
     hiddenTestCases: [
         { input: '[3, 3]\n6', expectedOutput: '[0, 1]' },
         { input: '[-1, -2, -3, -4, -5]\n-8', expectedOutput: '[2, 4]' },
-        { input: '[0, 4, 3, 0]\n0', expectedOutput: '[0, 3]' },
-        { input: '[1, 2, 3, 4, 5]\n9', expectedOutput: '[3, 4]' },
-        { input: '[-10, 7, 19, 15]\n9', expectedOutput: '[0, 2]' },
-        { input: '[100, 200, 300, 400]\n700', expectedOutput: '[2, 3]' },
-        { input: '[-3, 4, 3, 90]\n0', expectedOutput: '[0, 2]' },
-        { input: '[5, 5, 5, 5]\n10', expectedOutput: '[0, 1]' },
-        ...Array.from({ length: 192 }, (_, i) => {
-            const a = Math.floor(Math.random() * 1000) - 500;
-            const b = Math.floor(Math.random() * 1000) - 500;
-            const arr = [a];
-            const otherElements = new Set([a]);
-            for (let j = 0; j < i % 20 + 1; j++) {
-                let next;
-                do {
-                    next = Math.floor(Math.random() * 1000) - 500;
-                } while (otherElements.has(next) || next === b);
-                arr.push(next);
-                otherElements.add(next);
-            }
-            arr.push(b);
-            // Shuffle array
-            for (let j = arr.length - 1; j > 0; j--) {
-                const k = Math.floor(Math.random() * (j + 1));
-                [arr[j], arr[k]] = [arr[k], arr[j]];
-            }
-            const idxA = arr.indexOf(a);
-            const idxB = arr.indexOf(b);
-            return {
-                input: `[${arr.join(', ')}]\n${a + b}`,
-                expectedOutput: `[${Math.min(idxA, idxB)}, ${Math.max(idxA, idxB)}]`
-            };
-        }),
     ],
     points: 100,
   },
@@ -105,39 +73,210 @@ export const problems: Problem[] = [
     ],
     hiddenTestCases: [
         { input: '12321', expectedOutput: 'true' },
-        { input: '12345', expectedOutput: 'false' },
-        { input: '0', expectedOutput: 'true' },
-        { input: '1', expectedOutput: 'true' },
-        { input: '11', expectedOutput: 'true' },
-        { input: '1000021', expectedOutput: 'false' },
-        { input: '2222222', expectedOutput: 'true' },
-        { input: '123454321', expectedOutput: 'true' },
-        { input: '1001', expectedOutput: 'true' },
-        { input: '987656789', expectedOutput: 'true' },
-        { input: '987654321', expectedOutput: 'false' },
         { input: '-101', expectedOutput: 'false' },
-        { input: '12344321', expectedOutput: 'true' },
-        { input: '12345321', expectedOutput: 'false' },
-        { input: '8', expectedOutput: 'true' },
-        { input: '99', expectedOutput: 'true' },
-        { input: '909', expectedOutput: 'true' },
-        { input: '1212121', expectedOutput: 'true' },
-        { input: '121212', expectedOutput: 'false' },
-        ...Array.from({ length: 181 }, (_, i) => {
-            if (i % 3 === 0) { // Palindrome
-                const half = Math.floor(Math.random() * 100000).toString();
-                const num = parseInt(half + half.split('').reverse().join(''));
-                return { input: `${num}`, expectedOutput: 'true'};
-            } else if (i % 3 === 1) { // Not a palindrome
-                const num = Math.floor(Math.random() * 1000000);
-                const isPalindrome = num.toString() === num.toString().split('').reverse().join('');
-                return { input: `${num}`, expectedOutput: isPalindrome ? 'true' : 'false' };
-            } else { // Negative number
-                return { input: `-${Math.floor(Math.random() * 100000)}`, expectedOutput: 'false'};
-            }
-        })
     ],
     points: 100,
+  },
+  {
+    id: '3',
+    title: 'Valid Parentheses',
+    difficulty: 'Easy',
+    statement:
+      'Given a string `s` containing just the characters `(`, `)`, `{`, `}`, `[` and `]`, determine if the input string is valid. An input string is valid if: \n1. Open brackets must be closed by the same type of brackets. \n2. Open brackets must be closed in the correct order. \n3. Every close bracket has a corresponding open bracket of the same type.',
+    inputFormat: 'A string `s`.',
+    outputFormat: 'A boolean value.',
+    sampleCases: [
+      {
+        input: 's = "()"',
+        output: 'true',
+      },
+      {
+        input: 's = "()[]{}"',
+        output: 'true',
+      },
+      {
+        input: 's = "(]"',
+        output: 'false',
+      },
+    ],
+    hiddenTestCases: [
+        { input: '{[]}', expectedOutput: 'true' },
+        { input: '([)]', expectedOutput: 'false' },
+    ],
+    points: 100,
+  },
+  {
+    id: '4',
+    title: 'Merge Two Sorted Lists',
+    difficulty: 'Easy',
+    statement:
+      'You are given the heads of two sorted linked lists `list1` and `list2`. Merge the two lists into one sorted list. The list should be made by splicing together the nodes of the first two lists. Return the head of the merged linked list.',
+    inputFormat: 'The heads of two sorted linked lists.',
+    outputFormat: 'The head of the merged sorted linked list.',
+    sampleCases: [
+      {
+        input: 'list1 = [1,2,4], list2 = [1,3,4]',
+        output: '[1,1,2,3,4,4]',
+      },
+      {
+        input: 'list1 = [], list2 = []',
+        output: '[]',
+      },
+      {
+        input: 'list1 = [], list2 = [0]',
+        output: '[0]',
+      },
+    ],
+    hiddenTestCases: [
+        { input: '[1],[2]', expectedOutput: '[1,2]' },
+        { input: '[5],[1,2,4]', expectedOutput: '[1,2,4,5]' },
+    ],
+    points: 100,
+  },
+  {
+    id: '5',
+    title: 'Contains Duplicate',
+    difficulty: 'Easy',
+    statement: 'Given an integer array `nums`, return `true` if any value appears at least twice in the array, and return `false` if every element is distinct.',
+    inputFormat: 'An array of integers `nums`.',
+    outputFormat: 'A boolean value.',
+    sampleCases: [
+        {
+            input: 'nums = [1,2,3,1]',
+            output: 'true',
+        },
+        {
+            input: 'nums = [1,2,3,4]',
+            output: 'false',
+        },
+    ],
+    hiddenTestCases: [
+        { input: '[1,1,1,3,3,4,3,2,4,2]', expectedOutput: 'true' },
+        { input: '[]', expectedOutput: 'false' },
+    ],
+    points: 100,
+  },
+  {
+    id: '6',
+    title: 'Maximum Subarray',
+    difficulty: 'Easy',
+    statement: 'Given an integer array `nums`, find the subarray with the largest sum and return its sum.',
+    inputFormat: 'An array of integers `nums`.',
+    outputFormat: 'An integer representing the largest subarray sum.',
+    sampleCases: [
+        {
+            input: 'nums = [-2,1,-3,4,-1,2,1,-5,4]',
+            output: '6',
+            explanation: 'The subarray [4,-1,2,1] has the largest sum 6.',
+        },
+        {
+            input: 'nums = [5,4,-1,7,8]',
+            output: '23',
+        },
+    ],
+    hiddenTestCases: [
+        { input: '[1]', expectedOutput: '1' },
+        { input: '[-1]', expectedOutput: '-1' },
+    ],
+    points: 100,
+  },
+  {
+    id: '7',
+    title: 'Longest Substring Without Repeating Characters',
+    difficulty: 'Medium',
+    statement: 'Given a string `s`, find the length of the longest substring without repeating characters.',
+    inputFormat: 'A string `s`.',
+    outputFormat: 'An integer representing the length of the longest substring.',
+    sampleCases: [
+        {
+            input: 's = "abcabcbb"',
+            output: '3',
+            explanation: 'The answer is "abc", with the length of 3.',
+        },
+        {
+            input: 's = "bbbbb"',
+            output: '1',
+        },
+        {
+            input: 's = "pwwkew"',
+            output: '3',
+            explanation: 'The answer is "wke", with the length of 3. Notice that the answer must be a substring, "pwke" is a subsequence and not a substring.'
+        }
+    ],
+    hiddenTestCases: [
+        { input: '" "', expectedOutput: '1' },
+        { input: '"dvdf"', expectedOutput: '3' },
+    ],
+    points: 200,
+  },
+  {
+    id: '8',
+    title: '3Sum',
+    difficulty: 'Medium',
+    statement: 'Given an integer array `nums`, return all the triplets `[nums[i], nums[j], nums[k]]` such that `i != j`, `i != k`, and `j != k`, and `nums[i] + nums[j] + nums[k] == 0`. Notice that the solution set must not contain duplicate triplets.',
+    inputFormat: 'An array of integers `nums`.',
+    outputFormat: 'A list of triplets.',
+    sampleCases: [
+        {
+            input: 'nums = [-1,0,1,2,-1,-4]',
+            output: '[[-1,-1,2],[-1,0,1]]'
+        },
+        {
+            input: 'nums = [0,1,1]',
+            output: '[]'
+        }
+    ],
+    hiddenTestCases: [
+        { input: '[0,0,0]', expectedOutput: '[[0,0,0]]' },
+        { input: '[-2,0,1,1,2]', expectedOutput: '[[-2,0,2],[-2,1,1]]' }
+    ],
+    points: 200,
+  },
+  {
+    id: '9',
+    title: 'Median of Two Sorted Arrays',
+    difficulty: 'Hard',
+    statement: 'Given two sorted arrays `nums1` and `nums2` of size `m` and `n` respectively, return the median of the two sorted arrays. The overall run time complexity should be `O(log (m+n))`.',
+    inputFormat: 'Two sorted arrays of integers, `nums1` and `nums2`.',
+    outputFormat: 'A float representing the median.',
+    sampleCases: [
+        {
+            input: 'nums1 = [1,3], nums2 = [2]',
+            output: '2.00000',
+        },
+        {
+            input: 'nums1 = [1,2], nums2 = [3,4]',
+            output: '2.50000',
+        },
+    ],
+    hiddenTestCases: [
+        { input: '[0,0],[0,0]', expectedOutput: '0.00000' },
+        { input: '[],[1]', expectedOutput: '1.00000' },
+    ],
+    points: 300,
+  },
+  {
+    id: '10',
+    title: 'Trapping Rain Water',
+    difficulty: 'Hard',
+    statement: 'Given `n` non-negative integers representing an elevation map where the width of each bar is 1, compute how much water it can trap after raining.',
+    inputFormat: 'An array of non-negative integers `height`.',
+    outputFormat: 'An integer representing the total trapped water.',
+    sampleCases: [
+        {
+            input: 'height = [0,1,0,2,1,0,1,3,2,1,2,1]',
+            output: '6',
+        },
+        {
+            input: 'height = [4,2,0,3,2,5]',
+            output: '9',
+        },
+    ],
+    hiddenTestCases: [
+        { input: '[4,2,3]', expectedOutput: '1' },
+        { input: '[5,4,1,2]', expectedOutput: '1' },
+    ],
+    points: 300,
   },
 ];
 
