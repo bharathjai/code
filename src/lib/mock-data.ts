@@ -301,7 +301,7 @@ export function getLeaderboard(): LeaderboardEntry[] {
   if (typeof window === 'undefined') {
     return [];
   }
-  const storedLeaderboard = sessionStorage.getItem("borderland-leaderboard");
+  const storedLeaderboard = localStorage.getItem("borderland-leaderboard");
   return storedLeaderboard ? JSON.parse(storedLeaderboard) : [];
 }
 
@@ -317,7 +317,7 @@ export function updateLeaderboard(teamName: string, points: number) {
         leaderboard.push({ teamName, score: points });
     }
 
-    sessionStorage.setItem("borderland-leaderboard", JSON.stringify(leaderboard));
+    localStorage.setItem("borderland-leaderboard", JSON.stringify(leaderboard));
 }
 
 // Functions for tracking solved problems
@@ -329,7 +329,7 @@ function getSolvedProblemsTracker(): SolvedProblems {
     if (typeof window === 'undefined') {
         return {};
     }
-    const stored = sessionStorage.getItem("borderland-solved");
+    const stored = localStorage.getItem("borderland-solved");
     return stored ? JSON.parse(stored) : {};
 }
 
@@ -348,5 +348,5 @@ export function markProblemAsSolved(teamName: string, problemId: string) {
     if (!tracker[teamName].includes(problemId)) {
         tracker[teamName].push(problemId);
     }
-    sessionStorage.setItem("borderland-solved", JSON.stringify(tracker));
+    localStorage.setItem("borderland-solved", JSON.stringify(tracker));
 }

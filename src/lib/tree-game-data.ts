@@ -233,7 +233,7 @@ function getTeamKey(teamName: string, key: string) {
 
 export function getCompletedPuzzles(teamName: string): string[] {
     if (typeof window === 'undefined') return [];
-    const stored = sessionStorage.getItem(getTeamKey(teamName, ROUND_3_COMPLETED_PUZZLES_KEY));
+    const stored = localStorage.getItem(getTeamKey(teamName, ROUND_3_COMPLETED_PUZZLES_KEY));
     return stored ? JSON.parse(stored) : [];
 }
 
@@ -242,7 +242,7 @@ export function markPuzzleAsCompleted(teamName: string, puzzleId: string) {
     const completed = getCompletedPuzzles(teamName);
     if (!completed.includes(puzzleId)) {
         completed.push(puzzleId);
-        sessionStorage.setItem(getTeamKey(teamName, ROUND_3_COMPLETED_PUZZLES_KEY), JSON.stringify(completed));
+        localStorage.setItem(getTeamKey(teamName, ROUND_3_COMPLETED_PUZZLES_KEY), JSON.stringify(completed));
     }
 }
 
@@ -257,15 +257,15 @@ export function isRound3Finished(teamName: string): boolean {
 export function startRound3Timer(teamName: string) {
     if (typeof window === 'undefined') return;
     const key = getTeamKey(teamName, ROUND_3_START_TIME_KEY);
-    if (!sessionStorage.getItem(key)) {
-        sessionStorage.setItem(key, Date.now().toString());
+    if (!localStorage.getItem(key)) {
+        localStorage.setItem(key, Date.now().toString());
     }
 }
 
 export function getRound3TimeLeft(teamName: string): number {
     if (typeof window === 'undefined') return ROUND_3_TIME_LIMIT_SECONDS;
     const key = getTeamKey(teamName, ROUND_3_START_TIME_KEY);
-    const startTime = sessionStorage.getItem(key);
+    const startTime = localStorage.getItem(key);
 
     if (!startTime) {
         return ROUND_3_TIME_LIMIT_SECONDS;
@@ -279,7 +279,7 @@ export function getRound3TimeLeft(teamName: string): number {
 export function getRound3TotalScore(teamName: string): number {
     if (typeof window === 'undefined') return 0;
     const key = getTeamKey(teamName, ROUND_3_TOTAL_SCORE_KEY);
-    const score = sessionStorage.getItem(key);
+    const score = localStorage.getItem(key);
     return score ? parseInt(score, 10) : 0;
 }
 
@@ -287,7 +287,7 @@ export function addRound3Score(teamName: string, points: number) {
     if (typeof window === 'undefined') return;
     const currentScore = getRound3TotalScore(teamName);
     const newScore = currentScore + points;
-    sessionStorage.setItem(getTeamKey(teamName, ROUND_3_TOTAL_SCORE_KEY), newScore.toString());
+    localStorage.setItem(getTeamKey(teamName, ROUND_3_TOTAL_SCORE_KEY), newScore.toString());
 }
 
     

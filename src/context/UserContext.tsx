@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
@@ -22,12 +23,12 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     try {
-      const storedUser = sessionStorage.getItem("borderland-user");
+      const storedUser = localStorage.getItem("borderland-user");
       if (storedUser) {
         setUserState(JSON.parse(storedUser));
       }
     } catch (error) {
-      console.error("Failed to parse user from sessionStorage", error);
+      console.error("Failed to parse user from localStorage", error);
     }
     setIsLoading(false);
   }, []);
@@ -37,10 +38,10 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         const isAdmin = user.username === 'admin';
         const userWithRole = { ...user, isAdmin };
         setUserState(userWithRole);
-        sessionStorage.setItem("borderland-user", JSON.stringify(userWithRole));
+        localStorage.setItem("borderland-user", JSON.stringify(userWithRole));
     } else {
         setUserState(null);
-        sessionStorage.removeItem("borderland-user");
+        localStorage.removeItem("borderland-user");
     }
   };
 

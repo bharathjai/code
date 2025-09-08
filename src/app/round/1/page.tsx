@@ -50,13 +50,13 @@ export default function MCQChallengePage() {
       router.push("/");
     } else if (user) {
         const teamQuizKey = getTeamQuizKey(user.teamName);
-        const storedOrder = sessionStorage.getItem(teamQuizKey);
+        const storedOrder = localStorage.getItem(teamQuizKey);
 
         if (storedOrder) {
             setShuffledQuestions(JSON.parse(storedOrder));
         } else {
             const newShuffledOrder = shuffleArray([...mcqQuestions]);
-            sessionStorage.setItem(teamQuizKey, JSON.stringify(newShuffledOrder));
+            localStorage.setItem(teamQuizKey, JSON.stringify(newShuffledOrder));
             setShuffledQuestions(newShuffledOrder);
         }
     }

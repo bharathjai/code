@@ -1,6 +1,5 @@
 
 
-
 const TEAMS_DATA_KEY = "borderland-teams";
 const MAX_TEAM_MEMBERS = 3;
 
