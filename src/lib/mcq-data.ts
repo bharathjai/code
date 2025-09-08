@@ -1,4 +1,7 @@
 
+import { firestore } from './firebase';
+import { doc, getDoc, setDoc, runTransaction } from 'firebase/firestore';
+
 export type MCQQuestion = {
   id: number;
   question: string;
@@ -220,19 +223,23 @@ export const mcqQuestions: MCQQuestion[] = [
   }
 ];
 
-const ROUND_1_COMPLETED_KEY = "borderland-r1-completed";
-
-export function markRound1AsCompleted(teamName: string) {
-    if (typeof window === 'undefined') return;
-    const completedTeams = getRound1CompletedTeams();
-    if (!completedTeams.includes(teamName)) {
-        completedTeams.push(teamName);
-        localStorage.setItem(ROUND_1_COMPLETED_KEY, JSON.stringify(completedTeams));
-    }
+export async function markRound1AsCompleted(teamName: string) {
+    const progressDocRef = doc(firestore, "progress", teamName);
+    await runTransaction(firestore, async (transaction) => {
+        const progressDoc = await transaction.get(progressDocRef);
+        if (!progressDoc.exists()) {
+            transaction.set(progressDocRef, { round1Completed: true });
+        } else {
+            transaction.update(progressDocRef, { round1Completed: true });
+        }
+    });
 }
 
-export function getRound1CompletedTeams(): string[] {
-    if (typeof window === 'undefined') return [];
-    const stored = localStorage.getItem(ROUND_1_COMPLETED_KEY);
-    return stored ? JSON.parse(stored) : [];
+export async function getRound1CompletedTeams(teamName: string): Promise<boolean> {
+    const progressDocRef = doc(firestore, "progress", teamName);
+    const docSnap = await getDoc(progressDocRef);
+    if (docSnap.exists()) {
+        return docSnap.data().round1Completed || false;
+    }
+    return false;
 }

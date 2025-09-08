@@ -1,5 +1,7 @@
 
 import { Gamepad2, BrainCircuit, Shuffle, Bot, Rocket } from "lucide-react";
+import { firestore } from './firebase';
+import { doc, getDoc, setDoc, runTransaction } from 'firebase/firestore';
 
 export const round2Games = [
   {
@@ -40,36 +42,40 @@ export const round2Games = [
 ];
 
 
-const ROUND_2_COMPLETED_KEY = "borderland-r2-completed";
-
 type Round2Completion = {
-    [teamName: string]: string[]; // list of completed game IDs
+    [gameId: string]: boolean;
 }
 
-function getRound2CompletionData(): Round2Completion {
-    if (typeof window === 'undefined') return {};
-    const stored = localStorage.getItem(ROUND_2_COMPLETED_KEY);
-    return stored ? JSON.parse(stored) : {};
-}
-
-export function markRound2GameAsCompleted(teamName: string, gameId: string) {
-    if (typeof window === 'undefined') return;
-    const completionData = getRound2CompletionData();
-    if (!completionData[teamName]) {
-        completionData[teamName] = [];
+async function getRound2CompletionData(teamName: string): Promise<Round2Completion> {
+    const progressDocRef = doc(firestore, "progress", teamName);
+    const docSnap = await getDoc(progressDocRef);
+    if (docSnap.exists() && docSnap.data().round2Games) {
+        return docSnap.data().round2Games;
     }
-    if (!completionData[teamName].includes(gameId)) {
-        completionData[teamName].push(gameId);
-        localStorage.setItem(ROUND_2_COMPLETED_KEY, JSON.stringify(completionData));
-    }
+    return {};
 }
 
-export function getRound2CompletedGames(teamName: string): string[] {
-    const completionData = getRound2CompletionData();
-    return completionData[teamName] || [];
+export async function markRound2GameAsCompleted(teamName: string, gameId: string) {
+    const progressDocRef = doc(firestore, "progress", teamName);
+    
+    await runTransaction(firestore, async (transaction) => {
+        const progressDoc = await transaction.get(progressDocRef);
+        if (!progressDoc.exists()) {
+            transaction.set(progressDocRef, { round2Games: { [gameId]: true } });
+        } else {
+            transaction.update(progressDocRef, {
+                [`round2Games.${gameId}`]: true
+            });
+        }
+    });
 }
 
-export function isRound2Finished(teamName: string): boolean {
-    const completedGames = getRound2CompletedGames(teamName);
+export async function getRound2CompletedGames(teamName: string): Promise<string[]> {
+    const completionData = await getRound2CompletionData(teamName);
+    return Object.keys(completionData);
+}
+
+export async function isRound2Finished(teamName: string): Promise<boolean> {
+    const completedGames = await getRound2CompletedGames(teamName);
     return completedGames.length >= round2Games.length;
 }

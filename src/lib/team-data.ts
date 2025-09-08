@@ -1,32 +1,13 @@
 
+import { firestore } from './firebase';
+import { doc, getDoc, setDoc, updateDoc, arrayUnion, runTransaction } from 'firebase/firestore';
 
-const TEAMS_DATA_KEY = "borderland-teams";
+
 const MAX_TEAM_MEMBERS = 3;
 
 type Team = {
     members: string[]; // Array of usernames
     passwordHash: string;
-}
-
-type TeamData = {
-  [teamName: string]: Team; 
-};
-
-function getTeams(): TeamData {
-  if (typeof window === 'undefined') {
-    return {};
-  }
-  const stored = localStorage.getItem(TEAMS_DATA_KEY);
-  try {
-    return stored ? JSON.parse(stored) : {};
-  } catch (e) {
-    return {};
-  }
-}
-
-function saveTeams(teams: TeamData) {
-  if (typeof window === 'undefined') return;
-  localStorage.setItem(TEAMS_DATA_KEY, JSON.stringify(teams));
 }
 
 // A simple hashing function for demonstration. 
@@ -41,58 +22,70 @@ function hashPassword(password: string): string {
     return hash.toString();
 }
 
-export function teamExists(teamName: string): boolean {
-    const teams = getTeams();
-    return !!teams[teamName];
-}
-
-export function addUserToTeam(teamName: string, username: string, password?: string) {
-  const teams = getTeams();
-  if (!teams[teamName]) {
-    if (!password) throw new Error("A password is required to create a new team.");
-    teams[teamName] = {
-        members: [],
-        passwordHash: hashPassword(password)
-    };
-  }
-
-  if (!teams[teamName].members.includes(username)) {
-    if (teams[teamName].members.length >= MAX_TEAM_MEMBERS) {
-        throw new Error("Team is already full.");
+async function getTeam(teamName: string): Promise<Team | null> {
+    const teamDocRef = doc(firestore, "teams", teamName);
+    const teamDoc = await getDoc(teamDocRef);
+    if (teamDoc.exists()) {
+        return teamDoc.data() as Team;
     }
-    teams[teamName].members.push(username);
-  }
-  saveTeams(teams);
+    return null;
 }
 
-export function isTeamFull(teamName: string, username: string): boolean {
-  const teams = getTeams();
-  const team = teams[teamName];
-  // If team doesn't exist, it's not full.
+export async function teamExists(teamName: string): Promise<boolean> {
+    const team = await getTeam(teamName);
+    return !!team;
+}
+
+export async function addUserToTeam(teamName: string, username: string, password?: string) {
+  const teamDocRef = doc(firestore, "teams", teamName);
+
+  await runTransaction(firestore, async (transaction) => {
+    const teamDoc = await transaction.get(teamDocRef);
+
+    if (!teamDoc.exists()) {
+      // Team doesn't exist, create it
+      if (!password) throw new Error("A password is required to create a new team.");
+      const newTeam: Team = {
+        members: [username],
+        passwordHash: hashPassword(password),
+      };
+      transaction.set(teamDocRef, newTeam);
+    } else {
+      // Team exists, add user
+      const teamData = teamDoc.data() as Team;
+      if (teamData.members.includes(username)) {
+        return; // User already in team
+      }
+      if (teamData.members.length >= MAX_TEAM_MEMBERS) {
+        throw new Error("Team is already full.");
+      }
+      transaction.update(teamDocRef, {
+        members: arrayUnion(username)
+      });
+    }
+  });
+}
+
+export async function isTeamFull(teamName: string, username: string): Promise<boolean> {
+  const team = await getTeam(teamName);
   if (!team || !team.members) {
     return false;
   }
-  
-  // If the user is already a member, they can log in again.
   if (team.members.includes(username)) {
-      return false;
+    return false;
   }
-
   return team.members.length >= MAX_TEAM_MEMBERS;
 }
 
-export function validateTeamPassword(teamName: string, password: string): boolean {
-    const teams = getTeams();
-    const team = teams[teamName];
-    // If the team doesn't exist yet, any password is valid for creation
+export async function validateTeamPassword(teamName: string, password: string): Promise<boolean> {
+    const team = await getTeam(teamName);
     if (!team) {
-        return true;
+        return true; // If team doesn't exist, password check passes for creation
     }
     return team.passwordHash === hashPassword(password);
 }
 
-export function getTeamMembers(teamName: string): string[] {
-    const teams = getTeams();
-    const team = teams[teamName];
+export async function getTeamMembers(teamName: string): Promise<string[]> {
+    const team = await getTeam(teamName);
     return team?.members || [];
 }

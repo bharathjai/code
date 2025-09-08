@@ -61,8 +61,8 @@ export default function LoginPage() {
       defaultValues: { username: "admin", password: "" }
   });
 
-  function onJoinTeamSubmit(values: z.infer<typeof joinTeamFormSchema>) {
-    if (!teamExists(values.teamName)) {
+  async function onJoinTeamSubmit(values: z.infer<typeof joinTeamFormSchema>) {
+    if (!await teamExists(values.teamName)) {
       joinTeamForm.setError("teamName", {
         type: "manual",
         message: "This team does not exist. Please create it first.",
@@ -70,7 +70,7 @@ export default function LoginPage() {
       return;
     }
 
-    if (isTeamFull(values.teamName, values.username)) {
+    if (await isTeamFull(values.teamName, values.username)) {
       joinTeamForm.setError("teamName", {
         type: "manual",
         message: "This team already has 3 members.",
@@ -78,7 +78,7 @@ export default function LoginPage() {
       return;
     }
 
-    if (!validateTeamPassword(values.teamName, values.password)) {
+    if (!await validateTeamPassword(values.teamName, values.password)) {
         joinTeamForm.setError("password", {
             type: "manual",
             message: "Incorrect password for this team."
@@ -86,13 +86,13 @@ export default function LoginPage() {
         return;
     }
 
-    addUserToTeam(values.teamName, values.username, values.password);
+    await addUserToTeam(values.teamName, values.username, values.password);
     setUser({ username: values.username, teamName: values.teamName });
     router.push("/dashboard");
   }
 
-  function onCreateTeamSubmit(values: z.infer<typeof createTeamFormSchema>) {
-    if (teamExists(values.newTeamName)) {
+  async function onCreateTeamSubmit(values: z.infer<typeof createTeamFormSchema>) {
+    if (await teamExists(values.newTeamName)) {
       createTeamForm.setError("newTeamName", {
         type: "manual",
         message: "A team with this name already exists. Please join it instead.",
@@ -100,7 +100,7 @@ export default function LoginPage() {
       return;
     }
 
-    addUserToTeam(values.newTeamName, values.username, values.newPassword);
+    await addUserToTeam(values.newTeamName, values.username, values.newPassword);
     setUser({ username: values.username, teamName: values.newTeamName });
     router.push("/dashboard");
   }
@@ -171,7 +171,9 @@ export default function LoginPage() {
                                                     <FormMessage />
                                                 </FormItem>
                                             )} />
-                                            <Button type="submit" className="w-full font-bold" size="lg">Join The Borderland</Button>
+                                            <Button type="submit" className="w-full font-bold" size="lg" disabled={joinTeamForm.formState.isSubmitting}>
+                                                {joinTeamForm.formState.isSubmitting ? "Joining..." : "Join The Borderland"}
+                                            </Button>
                                         </form>
                                     </Form>
                                 </CardContent>
@@ -205,7 +207,9 @@ export default function LoginPage() {
                                                     <FormMessage />
                                                 </FormItem>
                                             )} />
-                                            <Button type="submit" className="w-full font-bold" size="lg">Create Team & Enter</Button>
+                                            <Button type="submit" className="w-full font-bold" size="lg" disabled={createTeamForm.formState.isSubmitting}>
+                                                {createTeamForm.formState.isSubmitting ? "Creating..." : "Create Team & Enter"}
+                                            </Button>
                                         </form>
                                     </Form>
                                 </CardContent>

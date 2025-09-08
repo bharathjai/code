@@ -9,6 +9,8 @@ import Header from "@/components/Header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, UserCircle } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { onSnapshot, doc } from "firebase/firestore";
+import { firestore } from "@/lib/firebase";
 
 export default function TeamPage() {
     const { user, isLoading } = useUser();
@@ -23,14 +25,21 @@ export default function TeamPage() {
 
     useEffect(() => {
         if (user) {
-            const members = getTeamMembers(user.teamName);
-            setTeamMembers(members);
+            const teamDocRef = doc(firestore, "teams", user.teamName);
+            const unsubscribe = onSnapshot(teamDocRef, (doc) => {
+                if (doc.exists()) {
+                    setTeamMembers(doc.data().members || []);
+                }
+            });
+
+            return () => unsubscribe();
         }
     }, [user]);
 
     if (isLoading || !user) {
         return (
             <div className="min-h-screen bg-background">
+                 <Header />
                 <div className="container mx-auto p-4 max-w-5xl">
                     <Skeleton className="h-14 w-full mb-8" />
                     <Skeleton className="h-64 w-full" />

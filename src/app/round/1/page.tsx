@@ -18,7 +18,6 @@ import ConfettiCannon from "@/components/ConfettiCannon";
 
 const ROUND_TIME_LIMIT_SECONDS = 1800; // 30 minutes
 
-// Function to shuffle an array
 const shuffleArray = (array: any[]) => {
   let currentIndex = array.length, randomIndex;
   while (currentIndex !== 0) {
@@ -49,6 +48,7 @@ export default function MCQChallengePage() {
     if (!isLoading && !user) {
       router.push("/");
     } else if (user) {
+        // For simplicity, we'll still use localStorage for the quiz order to avoid DB writes for this.
         const teamQuizKey = getTeamQuizKey(user.teamName);
         const storedOrder = localStorage.getItem(teamQuizKey);
 
@@ -95,7 +95,7 @@ export default function MCQChallengePage() {
     }
   };
 
-  const finishQuiz = () => {
+  const finishQuiz = async () => {
     if (isFinished) return;
 
     let calculatedScore = 0;
@@ -110,10 +110,9 @@ export default function MCQChallengePage() {
     setIsFinished(true);
 
     if (user?.teamName) {
-        // Points for MCQ round can be different from coding problems
         const pointsAwarded = Math.round(finalScore * 0.5); // Example: 0.5 points per percentage point
-        updateLeaderboard(user.teamName, pointsAwarded);
-        markRound1AsCompleted(user.teamName);
+        await updateLeaderboard(user.teamName, pointsAwarded);
+        await markRound1AsCompleted(user.teamName);
 
         toast({
             title: "MCQ Challenge Completed!",

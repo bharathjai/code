@@ -1,4 +1,7 @@
 
+import { firestore } from './firebase';
+import { doc, getDoc, setDoc, updateDoc, runTransaction } from 'firebase/firestore';
+
 export type TreeNode = {
   value: number | null;
   id: string; // Unique ID for each node slot
@@ -20,13 +23,7 @@ export type TreeGameData = {
   points: number;
 };
 
-// --- Storage Keys ---
-const ROUND_3_COMPLETED_PUZZLES_KEY = "borderland-r3-completed";
-const ROUND_3_START_TIME_KEY = "borderland-r3-startTime";
-const ROUND_3_TOTAL_SCORE_KEY = "borderland-r3-totalScore";
 export const ROUND_3_TIME_LIMIT_SECONDS = 1800; // 30 minutes
-
-// --- Puzzle Definitions ---
 
 const bstChallenge: TreeGameData = {
   id: 'bst-1',
@@ -219,75 +216,77 @@ export const treeGameChallenges: TreeGameData[] = [
 ];
 
 
-// --- Helper Functions for State Management ---
-
-type CompletedPuzzles = {
-    [teamName: string]: string[]; // array of completed puzzle IDs
-};
-
-function getTeamKey(teamName: string, key: string) {
-    return `${key}-${teamName}`;
+async function getProgressDoc(teamName: string) {
+    const progressDocRef = doc(firestore, "progress", teamName);
+    const docSnap = await getDoc(progressDocRef);
+    return docSnap.exists() ? docSnap.data() : {};
 }
 
-// --- Puzzle Completion ---
 
-export function getCompletedPuzzles(teamName: string): string[] {
-    if (typeof window === 'undefined') return [];
-    const stored = localStorage.getItem(getTeamKey(teamName, ROUND_3_COMPLETED_PUZZLES_KEY));
-    return stored ? JSON.parse(stored) : [];
+export async function getCompletedPuzzles(teamName: string): Promise<string[]> {
+    const progress = await getProgressDoc(teamName);
+    return progress.round3Puzzles ? Object.keys(progress.round3Puzzles) : [];
 }
 
-export function markPuzzleAsCompleted(teamName: string, puzzleId: string) {
-    if (typeof window === 'undefined') return;
-    const completed = getCompletedPuzzles(teamName);
-    if (!completed.includes(puzzleId)) {
-        completed.push(puzzleId);
-        localStorage.setItem(getTeamKey(teamName, ROUND_3_COMPLETED_PUZZLES_KEY), JSON.stringify(completed));
-    }
+export async function markPuzzleAsCompleted(teamName: string, puzzleId: string) {
+     const progressDocRef = doc(firestore, "progress", teamName);
+    await runTransaction(firestore, async (transaction) => {
+        const progressDoc = await transaction.get(progressDocRef);
+        if (!progressDoc.exists()) {
+            transaction.set(progressDocRef, { round3Puzzles: { [puzzleId]: true } });
+        } else {
+            transaction.update(progressDocRef, {
+                [`round3Puzzles.${puzzleId}`]: true
+            });
+        }
+    });
 }
 
-export function isRound3Finished(teamName: string): boolean {
-    const completed = getCompletedPuzzles(teamName);
+export async function isRound3Finished(teamName: string): Promise<boolean> {
+    const completed = await getCompletedPuzzles(teamName);
     return completed.length >= treeGameChallenges.length;
 }
 
 
 // --- Timer Management ---
 
-export function startRound3Timer(teamName: string) {
-    if (typeof window === 'undefined') return;
-    const key = getTeamKey(teamName, ROUND_3_START_TIME_KEY);
-    if (!localStorage.getItem(key)) {
-        localStorage.setItem(key, Date.now().toString());
-    }
+export async function startRound3Timer(teamName: string) {
+    const progressDocRef = doc(firestore, "progress", teamName);
+    await runTransaction(firestore, async (transaction) => {
+        const progressDoc = await transaction.get(progressDocRef);
+        if (!progressDoc.exists()) {
+            transaction.set(progressDocRef, { round3StartTime: Date.now() });
+        } else if (!progressDoc.data().round3StartTime) {
+            transaction.update(progressDocRef, { round3StartTime: Date.now() });
+        }
+    });
 }
 
-export function getRound3TimeLeft(teamName: string): number {
-    if (typeof window === 'undefined') return ROUND_3_TIME_LIMIT_SECONDS;
-    const key = getTeamKey(teamName, ROUND_3_START_TIME_KEY);
-    const startTime = localStorage.getItem(key);
-
-    if (!startTime) {
+export async function getRound3TimeLeft(teamName: string): Promise<number> {
+    const progress = await getProgressDoc(teamName);
+    if (!progress.round3StartTime) {
         return ROUND_3_TIME_LIMIT_SECONDS;
     }
-    const elapsed = (Date.now() - parseInt(startTime, 10)) / 1000;
+    const elapsed = (Date.now() - progress.round3StartTime) / 1000;
     return Math.max(0, ROUND_3_TIME_LIMIT_SECONDS - elapsed);
 }
 
 // --- Score Management ---
 
-export function getRound3TotalScore(teamName: string): number {
-    if (typeof window === 'undefined') return 0;
-    const key = getTeamKey(teamName, ROUND_3_TOTAL_SCORE_KEY);
-    const score = localStorage.getItem(key);
-    return score ? parseInt(score, 10) : 0;
+export async function getRound3TotalScore(teamName: string): Promise<number> {
+    const progress = await getProgressDoc(teamName);
+    return progress.round3TotalScore || 0;
 }
 
-export function addRound3Score(teamName: string, points: number) {
-    if (typeof window === 'undefined') return;
-    const currentScore = getRound3TotalScore(teamName);
-    const newScore = currentScore + points;
-    localStorage.setItem(getTeamKey(teamName, ROUND_3_TOTAL_SCORE_KEY), newScore.toString());
+export async function addRound3Score(teamName: string, points: number) {
+    const progressDocRef = doc(firestore, "progress", teamName);
+     await runTransaction(firestore, async (transaction) => {
+        const progressDoc = await transaction.get(progressDocRef);
+        if (!progressDoc.exists()) {
+            transaction.set(progressDocRef, { round3TotalScore: points });
+        } else {
+            const currentScore = progressDoc.data().round3TotalScore || 0;
+            transaction.update(progressDocRef, { round3TotalScore: currentScore + points });
+        }
+    });
 }
-
-    

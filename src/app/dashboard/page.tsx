@@ -15,45 +15,12 @@ import FocusModeTerminated from "./FocusModeTerminated";
 import ConfettiCannon from "@/components/ConfettiCannon";
 import RoundsSection from "@/components/RoundsSection";
 
-type RoundStatus = 'Not Started' | 'In Progress' | 'Finished';
-export type RoundsState = Record<string, RoundStatus>;
-
-const ROUND_IDS = ["round-1", "round-2", "round-3", "round-4"];
-const ROUNDS_STATUS_KEY = 'borderland-rounds-status';
-
-const createInitialState = (): RoundsState => {
-    const initialState: RoundsState = {};
-    ROUND_IDS.forEach(id => initialState[id] = 'Not Started');
-    return initialState;
-}
-
-const getRoundsStatusFromStorage = (): RoundsState => {
-    if (typeof window === 'undefined') return createInitialState();
-    const stored = localStorage.getItem(ROUNDS_STATUS_KEY);
-    try {
-        if (stored) {
-            const parsed = JSON.parse(stored);
-            // Basic validation to ensure it has the expected shape
-            if (ROUND_IDS.every(id => id in parsed)) {
-                return parsed;
-            }
-        }
-    } catch (e) {
-        console.error("Failed to parse rounds status from localStorage", e);
-    }
-    return createInitialState();
-};
-
-
 export default function DashboardPage() {
   const { user, isLoading } = useUser();
   const router = useRouter();
   const [solvedProblems, setSolvedProblems] = useState<string[]>([]);
   const [allProblemsSolved, setAllProblemsSolved] = useState(false);
   
-  // Dummy state and setter for admin panel to clear storage
-  const [roundsStatus, setRoundsStatus] = useState<RoundsState>({});
-
   useEffect(() => {
     if (!isLoading && !user) {
       router.push("/");
@@ -62,11 +29,14 @@ export default function DashboardPage() {
   
   useEffect(() => {
     if (user) {
-      const solved = getSolvedProblems(user.teamName);
-      setSolvedProblems(solved);
-      if (solved.length > 0 && solved.length === problems.length) {
-          setAllProblemsSolved(true);
+      const fetchSolved = async () => {
+        const solved = await getSolvedProblems(user.teamName);
+        setSolvedProblems(solved);
+        if (solved.length > 0 && solved.length === problems.length) {
+            setAllProblemsSolved(true);
+        }
       }
+      fetchSolved();
     }
   }, [user]);
 
@@ -105,9 +75,7 @@ export default function DashboardPage() {
             </p>
 
             {user.isAdmin && (
-                <AdminPanel 
-                    setRounds={setRoundsStatus}
-                />
+                <AdminPanel />
             )}
 
             <RoundsSection interactive={true} />

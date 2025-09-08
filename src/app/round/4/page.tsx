@@ -17,11 +17,6 @@ export default function Round4Page() {
   const { user, isLoading } = useUser();
   const router = useRouter();
   const [solvedProblems, setSolvedProblems] = useState<string[]>([]);
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -30,10 +25,13 @@ export default function Round4Page() {
   }, [user, isLoading, router]);
 
   useEffect(() => {
-    if (user && isClient) {
-      setSolvedProblems(getSolvedProblems(user.teamName));
+    if (user) {
+      const fetchSolved = async () => {
+        setSolvedProblems(await getSolvedProblems(user.teamName));
+      }
+      fetchSolved();
     }
-  }, [user, isClient]);
+  }, [user]);
 
   if (isLoading || !user) {
     return (

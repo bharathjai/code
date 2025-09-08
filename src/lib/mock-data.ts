@@ -1,4 +1,7 @@
 
+import { firestore } from './firebase';
+import { doc, getDoc, setDoc, updateDoc, arrayUnion, increment, runTransaction } from 'firebase/firestore';
+
 export type Problem = {
     id: string;
     title: string;
@@ -77,7 +80,7 @@ export const problems: Problem[] = [
     ],
     points: 100,
   },
-  {
+   {
     id: '3',
     title: 'Valid Parentheses',
     difficulty: 'Easy',
@@ -280,73 +283,70 @@ export const problems: Problem[] = [
   },
 ];
 
-export const leaderboard = [
-  { rank: 1, teamName: 'Code Wizards', score: 200 },
-  { rank: 2, teamName: 'Bug Slayers', score: 180 },
-  { rank: 3, teamName: 'Java Jesters', score: 150 },
-  { rank: 4, teamName: 'Python Pros', score: 120 },
-  { rank: 5, teamName: 'Algo-rhythms', score: 100 },
-  { rank: 6, teamName: 'The C-Sharps', score: 90 },
-  { rank: 7, teamName: 'Full Stack Attack', score: 85 },
-  { rank: 8, teamName: 'Binary Bandits', score: 70 },
-];
-
-// New types and functions for dynamic leaderboard
 export type LeaderboardEntry = {
   teamName: string;
   score: number;
 };
 
-export function getLeaderboard(): LeaderboardEntry[] {
-  if (typeof window === 'undefined') {
-    return [];
-  }
-  const storedLeaderboard = localStorage.getItem("borderland-leaderboard");
-  return storedLeaderboard ? JSON.parse(storedLeaderboard) : [];
-}
-
-export function updateLeaderboard(teamName: string, points: number) {
-    if (typeof window === 'undefined') return;
-
-    const leaderboard = getLeaderboard();
-    const teamIndex = leaderboard.findIndex(entry => entry.teamName === teamName);
-
-    if (teamIndex > -1) {
-        leaderboard[teamIndex].score += points;
-    } else {
-        leaderboard.push({ teamName, score: points });
+export async function getLeaderboard(): Promise<LeaderboardEntry[]> {
+    const leaderboardDocRef = doc(firestore, "contest", "leaderboard");
+    const leaderboardDoc = await getDoc(leaderboardDocRef);
+    if (leaderboardDoc.exists()) {
+        const data = leaderboardDoc.data();
+        // The data is stored as a map, convert it to an array
+        return Object.entries(data).map(([teamName, score]) => ({
+            teamName,
+            score
+        }));
     }
-
-    localStorage.setItem("borderland-leaderboard", JSON.stringify(leaderboard));
+    return [];
 }
+
+export async function updateLeaderboard(teamName: string, points: number) {
+    const leaderboardDocRef = doc(firestore, "contest", "leaderboard");
+    
+    await runTransaction(firestore, async (transaction) => {
+        const leaderboardDoc = await transaction.get(leaderboardDocRef);
+        if (!leaderboardDoc.exists()) {
+            transaction.set(leaderboardDocRef, { [teamName]: points });
+        } else {
+            const currentScore = leaderboardDoc.data()[teamName] || 0;
+            transaction.update(leaderboardDocRef, { [teamName]: currentScore + points });
+        }
+    });
+}
+
 
 // Functions for tracking solved problems
 type SolvedProblems = {
-    [teamName: string]: string[];
+    [problemId: string]: boolean;
 };
 
-function getSolvedProblemsTracker(): SolvedProblems {
-    if (typeof window === 'undefined') {
-        return {};
+async function getSolvedProblemsTracker(teamName: string): Promise<SolvedProblems> {
+    const solvedDocRef = doc(firestore, "progress", teamName);
+    const docSnap = await getDoc(solvedDocRef);
+    if (docSnap.exists() && docSnap.data().solvedProblems) {
+        return docSnap.data().solvedProblems;
     }
-    const stored = localStorage.getItem("borderland-solved");
-    return stored ? JSON.parse(stored) : {};
+    return {};
 }
 
-export function getSolvedProblems(teamName: string): string[] {
-    const tracker = getSolvedProblemsTracker();
-    return tracker[teamName] || [];
+export async function getSolvedProblems(teamName: string): Promise<string[]> {
+    const tracker = await getSolvedProblemsTracker(teamName);
+    return Object.keys(tracker);
 }
 
-export function markProblemAsSolved(teamName: string, problemId: string) {
-    if (typeof window === 'undefined') return;
-
-    const tracker = getSolvedProblemsTracker();
-    if (!tracker[teamName]) {
-        tracker[teamName] = [];
-    }
-    if (!tracker[teamName].includes(problemId)) {
-        tracker[teamName].push(problemId);
-    }
-    localStorage.setItem("borderland-solved", JSON.stringify(tracker));
+export async function markProblemAsSolved(teamName: string, problemId: string) {
+    const solvedDocRef = doc(firestore, "progress", teamName);
+    
+    await runTransaction(firestore, async (transaction) => {
+        const progressDoc = await transaction.get(solvedDocRef);
+        if (!progressDoc.exists()) {
+            transaction.set(solvedDocRef, { solvedProblems: { [problemId]: true } });
+        } else {
+            transaction.update(solvedDocRef, {
+                [`solvedProblems.${problemId}`]: true
+            });
+        }
+    });
 }

@@ -17,25 +17,23 @@ export default function Round2HubPage() {
   const router = useRouter();
   const [completedGames, setCompletedGames] = useState<string[]>([]);
   const [roundComplete, setRoundComplete] = useState(false);
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
 
   useEffect(() => {
     if (!isLoading && !user) {
         router.push('/');
         return;
     }
-    if (user && isClient) {
-        const completed = getRound2CompletedGames(user.teamName);
-        setCompletedGames(completed);
-        if (isRound2Finished(user.teamName)) {
-            setRoundComplete(true);
+    if (user) {
+        const fetchStatus = async () => {
+            const completed = await getRound2CompletedGames(user.teamName);
+            setCompletedGames(completed);
+            if (await isRound2Finished(user.teamName)) {
+                setRoundComplete(true);
+            }
         }
+        fetchStatus();
     }
-  }, [user, isLoading, router, isClient]);
+  }, [user, isLoading, router]);
 
   if (isLoading || !user) {
     return <div>Loading...</div>;

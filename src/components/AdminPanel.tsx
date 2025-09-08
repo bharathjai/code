@@ -1,7 +1,6 @@
 
 "use client";
 
-import { Dispatch, SetStateAction } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
 import { Button } from './ui/button';
 import { Settings, Trash2 } from 'lucide-react';
@@ -17,46 +16,17 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import type { RoundsState } from '@/app/dashboard/page';
 
-const ROUNDS_STATUS_KEY = 'borderland-rounds-status';
-
-const createInitialState = (): RoundsState => {
-    const initialState: RoundsState = {};
-    const ROUND_IDS = ["round-1", "round-2", "round-3", "round-4"];
-    ROUND_IDS.forEach(id => initialState[id] = 'Not Started');
-    return initialState;
-}
-
-
-export default function AdminPanel({
-    setRounds
-}: {
-    setRounds: Dispatch<SetStateAction<RoundsState>>;
-}) {
+export default function AdminPanel() {
     const { toast } = useToast();
 
     const handleClearData = () => {
-        // Clear all relevant storage keys
-        Object.keys(localStorage).forEach(key => {
-            if (key.startsWith('borderland-')) {
-                localStorage.removeItem(key);
-            }
-        });
-        Object.keys(sessionStorage).forEach(key => {
-            if (key.startsWith('borderland-')) {
-                sessionStorage.removeItem(key);
-            }
-        });
-        
-        const initialState = createInitialState();
-        setRounds(initialState);
-        localStorage.setItem(ROUNDS_STATUS_KEY, JSON.stringify(initialState));
-
-
+        // This function is now more of a placeholder as we move to Firestore.
+        // A real admin panel would need secure server-side functions to clear the database.
         toast({
-            title: "Contest Data Cleared",
-            description: "All participant progress has been reset.",
+            title: "Action Not Implemented",
+            description: "Clearing the Firestore database requires server-side admin privileges and is not implemented in this prototype.",
+            variant: "destructive",
         });
     };
 
@@ -70,28 +40,26 @@ export default function AdminPanel({
                 </div>
             </CardHeader>
             <CardContent>
-                <p className="text-sm text-muted-foreground">The "Reset Contest Data" button will clear all team registrations, scores, and round completion data from the browser's storage. This action is irreversible.</p>
+                <p className="text-sm text-muted-foreground">The "Reset Contest Data" button is a placeholder. In a real-world application, this would trigger a secure server function to clear the Firestore database. This action would be irreversible.</p>
             </CardContent>
             <CardFooter>
                  <AlertDialog>
                     <AlertDialogTrigger asChild>
                         <Button variant="destructive" className="w-full sm:w-auto">
-                            <Trash2 className="mr-2" /> Reset All Contest Data
+                            <Trash2 className="mr-2" /> Reset All Contest Data (Placeholder)
                         </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                         <AlertDialogHeader>
                         <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                         <AlertDialogDescription>
-                            This action cannot be undone. This will permanently delete all
-                            participant progress data from their browsers (session/local storage).
-                            It's best to ask participants to reload their page after this action.
+                           This action is a placeholder and will not actually clear the database. A real implementation would require a secure, server-side function to prevent unauthorized data deletion.
                         </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
                         <AlertDialogAction onClick={handleClearData}>
-                            Yes, clear data
+                            Acknowledge
                         </AlertDialogAction>
                         </AlertDialogFooter>
                     </AlertDialogContent>

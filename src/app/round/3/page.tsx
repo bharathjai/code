@@ -22,9 +22,12 @@ export default function TreeGameHubPage() {
     if (!isLoading && !user) {
       router.push("/");
     } else if (user) {
-      const completed = getCompletedPuzzles(user.teamName);
-      setCompletedPuzzles(completed);
-      setIsRoundComplete(isRound3Finished(user.teamName));
+      const fetchStatus = async () => {
+        const completed = await getCompletedPuzzles(user.teamName);
+        setCompletedPuzzles(completed);
+        setIsRoundComplete(await isRound3Finished(user.teamName));
+      }
+      fetchStatus();
     }
   }, [user, isLoading, router]);
 

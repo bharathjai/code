@@ -11,6 +11,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Trophy } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import VideoBackground from "@/components/VideoBackground";
+import { onSnapshot, doc } from "firebase/firestore";
+import { firestore } from "@/lib/firebase";
+
 
 export const dynamic = "force-dynamic";
 
@@ -24,12 +27,23 @@ export default function LeaderboardPage() {
   const router = useRouter();
   const [leaderboardData, setLeaderboardData] = useState<LeaderboardEntry[]>([]);
 
-  // Effect to fetch data once on component mount
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const data = getLeaderboard();
-      setLeaderboardData(data);
-    }
+    const leaderboardDocRef = doc(firestore, "contest", "leaderboard");
+    const unsubscribe = onSnapshot(leaderboardDocRef, (doc) => {
+        if (doc.exists()) {
+            const data = doc.data();
+            const formattedData = Object.entries(data).map(([teamName, score]) => ({
+                teamName,
+                score
+            }));
+            setLeaderboardData(formattedData);
+        } else {
+            setLeaderboardData([]);
+        }
+    });
+
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
   }, []);
 
   // Memoize the sorted data to prevent re-sorting on every render

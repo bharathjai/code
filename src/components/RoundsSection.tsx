@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "./ui/card";
 import { Button } from "./ui/button";
-import { ClipboardList, Gamepad2, GitFork, Terminal, Lock, ArrowRight, CircleCheck } from "lucide-react";
+import { ClipboardList, Gamepad2, GitFork, Terminal, ArrowRight, CircleCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUser } from "@/context/UserContext";
 import { getRound1CompletedTeams } from "@/lib/mcq-data";
@@ -12,7 +12,6 @@ import { isRound2Finished } from "@/lib/round-2-games";
 import { isRound3Finished } from "@/lib/tree-game-data";
 import { getSolvedProblems, problems } from "@/lib/mock-data";
 import { useEffect, useState } from "react";
-import type { RoundsState } from "@/app/dashboard/page";
 
 const roundsData = [
   {
@@ -53,37 +52,36 @@ interface RoundsSectionProps {
     interactive?: boolean;
 }
 
-const ParticipantRoundStatus = () => {
+const useParticipantRoundStatus = () => {
     const { user } = useUser();
     const [completionStatus, setCompletionStatus] = useState<Record<string, boolean>>({});
-    const [isClient, setIsClient] = useState(false);
 
     useEffect(() => {
-        setIsClient(true);
-    }, []);
+        if (user) {
+            const fetchStatus = async () => {
+                const r1Complete = await getRound1CompletedTeams(user.teamName);
+                const r2Complete = await isRound2Finished(user.teamName);
+                const r3Complete = await isRound3Finished(user.teamName);
+                const solvedR4 = await getSolvedProblems(user.teamName);
+                const r4Complete = solvedR4.length === problems.length;
 
-    useEffect(() => {
-        if (user && isClient) {
-            const r1Complete = getRound1CompletedTeams().includes(user.teamName);
-            const r2Complete = isRound2Finished(user.teamName);
-            const r3Complete = isRound3Finished(user.teamName);
-            const r4Complete = getSolvedProblems(user.teamName).length === problems.length;
-
-            setCompletionStatus({
-                'round-1': r1Complete,
-                'round-2': r2Complete,
-                'round-3': r3Complete,
-                'round-4': r4Complete,
-            });
+                setCompletionStatus({
+                    'round-1': r1Complete,
+                    'round-2': r2Complete,
+                    'round-3': r3Complete,
+                    'round-4': r4Complete,
+                });
+            };
+            fetchStatus();
         }
-    }, [user, isClient]);
+    }, [user]);
 
     return completionStatus;
 }
 
 
 export default function RoundsSection({ interactive = false }: RoundsSectionProps) {
-  const completionStatus = interactive ? ParticipantRoundStatus() : {};
+  const completionStatus = interactive ? useParticipantRoundStatus() : {};
 
   return (
     <div className="w-full max-w-5xl mx-auto py-16 px-4 md:px-8">
