@@ -39,31 +39,36 @@ export async function teamExists(teamName: string): Promise<boolean> {
 export async function addUserToTeam(teamName: string, username: string, password?: string) {
   const teamDocRef = doc(firestore, "teams", teamName);
 
-  await runTransaction(firestore, async (transaction) => {
-    const teamDoc = await transaction.get(teamDocRef);
+  try {
+    await runTransaction(firestore, async (transaction) => {
+      const teamDoc = await transaction.get(teamDocRef);
 
-    if (!teamDoc.exists()) {
-      // Team doesn't exist, create it
-      if (!password) throw new Error("A password is required to create a new team.");
-      const newTeam: Team = {
-        members: [username],
-        passwordHash: hashPassword(password),
-      };
-      transaction.set(teamDocRef, newTeam);
-    } else {
-      // Team exists, add user
-      const teamData = teamDoc.data() as Team;
-      if (teamData.members.includes(username)) {
-        return; // User already in team
+      if (!teamDoc.exists()) {
+        // Team doesn't exist, create it
+        if (!password) throw new Error("A password is required to create a new team.");
+        const newTeam: Team = {
+          members: [username],
+          passwordHash: hashPassword(password),
+        };
+        transaction.set(teamDocRef, newTeam);
+      } else {
+        // Team exists, add user
+        const teamData = teamDoc.data() as Team;
+        if (teamData.members.includes(username)) {
+          return; // User already in team
+        }
+        if (teamData.members.length >= MAX_TEAM_MEMBERS) {
+          throw new Error("Team is already full.");
+        }
+        transaction.update(teamDocRef, {
+          members: arrayUnion(username)
+        });
       }
-      if (teamData.members.length >= MAX_TEAM_MEMBERS) {
-        throw new Error("Team is already full.");
-      }
-      transaction.update(teamDocRef, {
-        members: arrayUnion(username)
-      });
-    }
-  });
+    });
+  } catch (e) {
+    console.error("Transaction failed: ", e);
+    throw e; // re-throw the error to be handled by the caller
+  }
 }
 
 export async function isTeamFull(teamName: string, username: string): Promise<boolean> {
