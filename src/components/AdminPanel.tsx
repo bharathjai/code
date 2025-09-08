@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, Dispatch, SetStateAction } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
 import { Button } from './ui/button';
 import { PlayCircle, Settings, Trash2, StopCircle } from 'lucide-react';
@@ -18,49 +18,23 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { cn } from '@/lib/utils';
+import type { RoundsState } from '@/app/dashboard/page';
 
 type RoundStatus = 'Not Started' | 'In Progress' | 'Finished';
-type RoundsState = Record<string, RoundStatus>;
 
 const ROUND_IDS = ["round-1", "round-2", "round-3", "round-4"];
 
-const createInitialState = (): RoundsState => {
-    const initialState: RoundsState = {};
-    ROUND_IDS.forEach(id => initialState[id] = 'Not Started');
-    return initialState;
+interface AdminPanelProps {
+    rounds: RoundsState;
+    setRounds: Dispatch<SetStateAction<RoundsState>>;
+    createInitialState: () => RoundsState;
 }
 
-export default function AdminPanel() {
-    const [rounds, setRounds] = useState<RoundsState>(createInitialState);
+export default function AdminPanel({ rounds, setRounds, createInitialState }: AdminPanelProps) {
     const { toast } = useToast();
 
-     useEffect(() => {
-        const getStoredState = () => {
-             const storedState = localStorage.getItem('borderland-rounds-status');
-             if (storedState) {
-                setRounds(JSON.parse(storedState));
-            }
-        }
-        getStoredState();
-
-        const handleStorageChange = () => {
-           getStoredState();
-        };
-
-        window.addEventListener('storage', handleStorageChange);
-
-        return () => {
-            window.removeEventListener('storage', handleStorageChange);
-        };
-    }, []);
-
     const updateRoundStatus = (roundId: string, status: RoundStatus) => {
-        const newRoundsState = { ...rounds, [roundId]: status };
-        localStorage.setItem('borderland-rounds-status', JSON.stringify(newRoundsState));
-        
-        // The component will re-render via the storage event listener,
-        // but we can set state here for immediate feedback if desired.
-        setRounds(newRoundsState);
+        setRounds(prevRounds => ({ ...prevRounds, [roundId]: status }));
         
         toast({
             title: `Round ${roundId.split('-')[1]} Updated`,
@@ -81,15 +55,14 @@ export default function AdminPanel() {
                 sessionStorage.removeItem(key);
             }
         });
-        // Reset rounds status in state and storage
-        const initial = createInitialState();
-        localStorage.setItem('borderland-rounds-status', JSON.stringify(initial));
-        setRounds(initial);
+        
+        setRounds(createInitialState());
 
-        window.location.reload(); // Force a reload to clear all state
+        // We can't reload the whole page, but we can reset the state
+        // and tell the admin to inform participants if needed.
         toast({
-            title: "Data Cleared",
-            description: "All participant and contest data has been reset.",
+            title: "Contest Data Cleared",
+            description: "All participant progress has been reset.",
         });
     };
 
@@ -99,7 +72,7 @@ export default function AdminPanel() {
                 <Settings className="h-8 w-8 text-primary" />
                 <div>
                     <CardTitle>Admin Panel</CardTitle>
-                    <CardDescription>Manage individual rounds of the contest.</CardDescription>
+                    <CardDescription>Manage individual rounds of the contest for all participants.</CardDescription>
                 </div>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -150,8 +123,8 @@ export default function AdminPanel() {
                         <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                         <AlertDialogDescription>
                             This action cannot be undone. This will permanently delete all
-                            participant data, including leaderboard scores, solved problems,
-                            and round statuses. It will reset the entire contest.
+                            participant progress data from their browsers (session/local storage).
+                            It's best to ask participants to reload their page after this action.
                         </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>

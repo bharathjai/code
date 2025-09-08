@@ -16,14 +16,25 @@ import ConfettiCannon from "@/components/ConfettiCannon";
 import RoundsSection from "@/components/RoundsSection";
 
 type RoundStatus = 'Not Started' | 'In Progress' | 'Finished';
-type RoundsState = Record<string, RoundStatus>;
+export type RoundsState = Record<string, RoundStatus>;
+
+const ROUND_IDS = ["round-1", "round-2", "round-3", "round-4"];
+
+const createInitialState = (): RoundsState => {
+    const initialState: RoundsState = {};
+    ROUND_IDS.forEach(id => initialState[id] = 'Not Started');
+    return initialState;
+}
+
 
 export default function DashboardPage() {
   const { user, isLoading } = useUser();
   const router = useRouter();
   const [solvedProblems, setSolvedProblems] = useState<string[]>([]);
-  const [roundsStatus, setRoundsStatus] = useState<RoundsState>({});
   const [allProblemsSolved, setAllProblemsSolved] = useState(false);
+  
+  // Lifted state for centralized round control
+  const [roundsStatus, setRoundsStatus] = useState<RoundsState>(createInitialState());
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -40,26 +51,6 @@ export default function DashboardPage() {
       }
     }
   }, [user]);
-
-  useEffect(() => {
-    const getRoundsStatus = (): RoundsState => {
-        const stored = localStorage.getItem('borderland-rounds-status');
-        return stored ? JSON.parse(stored) : {};
-    };
-
-    // Set initial state once on mount
-    setRoundsStatus(getRoundsStatus());
-
-    const handleStorageChange = () => {
-        setRoundsStatus(getRoundsStatus());
-    };
-
-    window.addEventListener('storage', handleStorageChange);
-
-    return () => {
-        window.removeEventListener('storage', handleStorageChange);
-    };
-  }, []);
 
   if (isLoading || !user) {
     return (
@@ -95,7 +86,13 @@ export default function DashboardPage() {
                 The clock is ticking. Choose a problem to begin.
             </p>
 
-            {user.isAdmin && <AdminPanel />}
+            {user.isAdmin && (
+                <AdminPanel 
+                    rounds={roundsStatus} 
+                    setRounds={setRoundsStatus}
+                    createInitialState={createInitialState}
+                />
+            )}
 
             <RoundsSection interactive={true} roundsStatus={roundsStatus} />
             

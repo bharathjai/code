@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "./ui/card";
 import { Button } from "./ui/button";
-import { ClipboardList, Gamepad2, GitFork, Terminal, Lock, ArrowRight, CirclePlay, CircleCheck } from "lucide-react";
+import { ClipboardList, Gamepad2, GitFork, Terminal, Lock, ArrowRight, CircleCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUser } from "@/context/UserContext";
 import { getRound1CompletedTeams } from "@/lib/mcq-data";
@@ -12,9 +12,7 @@ import { isRound2Finished } from "@/lib/round-2-games";
 import { isRound3Finished } from "@/lib/tree-game-data";
 import { getSolvedProblems, problems } from "@/lib/mock-data";
 import { useEffect, useState } from "react";
-
-type RoundStatus = 'Not Started' | 'In Progress' | 'Finished';
-type RoundsState = Record<string, RoundStatus>;
+import type { RoundsState } from "@/app/dashboard/page";
 
 const roundsData = [
   {
@@ -27,8 +25,8 @@ const roundsData = [
   },
   {
     id: "round-2",
-    title: "Round 2: DSA Mini-Game",
-    description: "A fun, interactive game designed around Data Structures & Algorithms.",
+    title: "Round 2: DSA Mini-Games",
+    description: "Fun, interactive games designed around Data Structures & Algorithms.",
     icon: Gamepad2,
     glowColor: "hover:shadow-yellow-400/50",
     href: "/round/2",
@@ -53,7 +51,7 @@ const roundsData = [
 
 interface RoundsSectionProps {
     interactive?: boolean;
-    roundsStatus?: RoundsState;
+    roundsStatus: RoundsState;
 }
 
 const ParticipantRoundStatus = () => {
@@ -85,38 +83,12 @@ const ParticipantRoundStatus = () => {
 }
 
 
-export default function RoundsSection({ interactive = false, roundsStatus: initialRoundsStatus = {} }: RoundsSectionProps) {
+export default function RoundsSection({ interactive = false, roundsStatus = {} }: RoundsSectionProps) {
   const completionStatus = interactive ? ParticipantRoundStatus() : {};
-  const [roundsStatus, setRoundsStatus] = useState<RoundsState>(initialRoundsStatus);
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-    if (interactive) {
-        const getStatus = () => {
-            const stored = localStorage.getItem('borderland-rounds-status');
-            if (stored) {
-                setRoundsStatus(JSON.parse(stored));
-            } else {
-                 const defaultStatus: RoundsState = {};
-                 roundsData.forEach(r => defaultStatus[r.id] = 'Not Started');
-                 setRoundsStatus(defaultStatus);
-            }
-        }
-        
-        getStatus();
-        window.addEventListener('storage', getStatus);
-        return () => window.removeEventListener('storage', getStatus);
-    } else {
-        setRoundsStatus(initialRoundsStatus);
-    }
-  }, [interactive, initialRoundsStatus]);
-
-
-  if (!isClient) {
-    return null; // Render nothing on the server to avoid hydration mismatch
+  
+  if (!interactive && Object.keys(roundsStatus).length === 0) {
+      return null;
   }
-
 
   return (
     <div className="w-full max-w-5xl mx-auto py-16 px-4 md:px-8">
@@ -127,23 +99,24 @@ export default function RoundsSection({ interactive = false, roundsStatus: initi
           <p className="text-muted-foreground mt-2">Complete the rounds to prove your skills.</p>
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {roundsData.map((round, index) => {
+        {roundsData.map((round) => {
           const adminStatus = roundsStatus[round.id] || 'Not Started';
           const participantFinished = completionStatus[round.id] || false;
           
           const isPlayable = interactive && adminStatus === 'In Progress' && !participantFinished;
           const isAdminFinished = adminStatus === 'Finished';
           const cardIsFinished = isAdminFinished || participantFinished;
+          const cardIsLocked = adminStatus === 'Not Started' || (cardIsFinished && !isPlayable);
+
 
           return (
             <Card
-              key={index}
+              key={round.id}
               className={cn(
                 "bg-card/80 backdrop-blur-sm border-primary/20 rounded-xl overflow-hidden group transition-all duration-300 ease-in-out transform flex flex-col",
                 isPlayable && "hover:-translate-y-1 hover:shadow-xl",
                 isPlayable && round.glowColor,
-                adminStatus === 'Not Started' && 'blur-sm opacity-50 cursor-not-allowed',
-                cardIsFinished && !isPlayable && "opacity-70"
+                cardIsLocked && "opacity-60 cursor-not-allowed"
               )}
             >
                 <CardHeader className="flex-row items-start gap-4">
