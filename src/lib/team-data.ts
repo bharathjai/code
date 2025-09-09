@@ -67,15 +67,18 @@ export async function addUserToTeam(teamName: string, username: string, password
     });
   } catch (e) {
     console.error("Transaction failed: ", e);
+    // In a real app, you'd want to handle this more gracefully
     throw e; // re-throw the error to be handled by the caller
   }
 }
 
 export async function isTeamFull(teamName: string, username: string): Promise<boolean> {
   const team = await getTeam(teamName);
+  // If team doesn't exist, it's not full.
   if (!team || !team.members) {
     return false;
   }
+  // Don't count the user if they are already in the team.
   if (team.members.includes(username)) {
     return false;
   }
@@ -84,8 +87,9 @@ export async function isTeamFull(teamName: string, username: string): Promise<bo
 
 export async function validateTeamPassword(teamName: string, password: string): Promise<boolean> {
     const team = await getTeam(teamName);
+    // If team doesn't exist, password check passes because a new team will be created.
     if (!team) {
-        return true; // If team doesn't exist, password check passes for creation
+        return true; 
     }
     return team.passwordHash === hashPassword(password);
 }

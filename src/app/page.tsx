@@ -62,47 +62,61 @@ export default function LoginPage() {
   });
 
   async function onJoinTeamSubmit(values: z.infer<typeof joinTeamFormSchema>) {
-    if (!await teamExists(values.teamName)) {
-      joinTeamForm.setError("teamName", {
-        type: "manual",
-        message: "This team does not exist. Please create it first.",
-      });
-      return;
-    }
-
-    if (await isTeamFull(values.teamName, values.username)) {
-      joinTeamForm.setError("teamName", {
-        type: "manual",
-        message: "This team already has 3 members.",
-      });
-      return;
-    }
-
-    if (!await validateTeamPassword(values.teamName, values.password)) {
-        joinTeamForm.setError("password", {
-            type: "manual",
-            message: "Incorrect password for this team."
-        });
-        return;
-    }
-
-    await addUserToTeam(values.teamName, values.username, values.password);
+    // Set user first, then perform DB operations
     setUser({ username: values.username, teamName: values.teamName });
-    router.push("/dashboard");
+    
+    try {
+        const exists = await teamExists(values.teamName);
+        if (!exists) {
+            joinTeamForm.setError("teamName", { type: "manual", message: "This team does not exist." });
+            setUser(null); // Rollback user state
+            return;
+        }
+
+        const full = await isTeamFull(values.teamName, values.username);
+        if (full) {
+            joinTeamForm.setError("teamName", { type: "manual", message: "This team is already full." });
+            setUser(null); // Rollback
+            return;
+        }
+
+        const validPassword = await validateTeamPassword(values.teamName, values.password);
+        if (!validPassword) {
+            joinTeamForm.setError("password", { type: "manual", message: "Incorrect team password." });
+            setUser(null); // Rollback
+            return;
+        }
+        
+        await addUserToTeam(values.teamName, values.username);
+        router.push("/dashboard");
+
+    } catch (error) {
+        console.error("Join team failed:", error);
+        joinTeamForm.setError("root", { type: "manual", message: "An unexpected error occurred." });
+        setUser(null); // Rollback on error
+    }
   }
 
   async function onCreateTeamSubmit(values: z.infer<typeof createTeamFormSchema>) {
-    if (await teamExists(values.newTeamName)) {
-      createTeamForm.setError("newTeamName", {
-        type: "manual",
-        message: "A team with this name already exists. Please join it instead.",
-      });
-      return;
-    }
-
-    await addUserToTeam(values.newTeamName, values.username, values.newPassword);
+     // Set user first, then perform DB operations
     setUser({ username: values.username, teamName: values.newTeamName });
-    router.push("/dashboard");
+
+    try {
+        const exists = await teamExists(values.newTeamName);
+        if (exists) {
+            createTeamForm.setError("newTeamName", { type: "manual", message: "Team name already taken." });
+            setUser(null); // Rollback
+            return;
+        }
+        
+        await addUserToTeam(values.newTeamName, values.username, values.newPassword);
+        router.push("/dashboard");
+
+    } catch (error) {
+        console.error("Create team failed:", error);
+        createTeamForm.setError("root", { type: "manual", message: "An unexpected error occurred." });
+        setUser(null); // Rollback on error
+    }
   }
 
   function onAdminSubmit(values: z.infer<typeof adminFormSchema>) {
@@ -113,7 +127,7 @@ export default function LoginPage() {
           });
           return;
       }
-      setUser({username: values.username, teamName: "Admins"});
+      setUser({username: values.username, teamName: "Admins", isAdmin: true});
       router.push("/dashboard");
   }
 
